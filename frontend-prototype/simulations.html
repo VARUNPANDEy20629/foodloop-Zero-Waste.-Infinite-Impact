@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodLoop – Simulations</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0F3D2E;--g2:#1B6B4F;--lime:#CDEB5A;--ink:#0F1F18;--bg:#F5F8F2;--tom:#FF5A36;--mut:#5B6B62;--line:#DCE5DC}
+*{box-sizing:border-box;margin:0}body{font:16px/1.55 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,.s{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+header{background:var(--g);color:#fff;padding:2.5rem 5vw}header h1{font-size:clamp(2rem,5vw,3.4rem)}header p{color:#C9DDD2;max-width:60ch;margin-top:.8rem}
+header a{color:var(--lime);font-weight:700;text-decoration:none;display:inline-block;margin-bottom:1rem}
+main{max-width:980px;margin:auto;padding:2rem 5vw 4rem;display:grid;gap:1.5rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.5rem}.card h2{font-size:1.6rem;margin-bottom:.4rem}.card>p{color:var(--mut);margin-bottom:1.2rem}
+.ctl{display:grid;grid-template-columns:170px 1fr 50px;gap:12px;align-items:center;margin-bottom:.7rem;font-weight:500}
+select{padding:.55rem .8rem;border:2px solid var(--line);border-radius:10px;font:inherit;grid-column:2/4;background:#fff}
+input[type=range]{accent-color:var(--g2);width:100%}
+.n{border:1.5px solid var(--line);border-radius:16px;padding:1rem;margin-top:.9rem;transition:.3s}.n:hover{transform:translateY(-3px);border-color:var(--g2);box-shadow:0 10px 24px #1B6B4F22}
+.n.x{opacity:.5}.n.best{border-color:var(--g2);background:#F3FAE0}
+.h{display:flex;justify-content:space-between;gap:1rem;align-items:center}.s{font-size:2rem;font-weight:800;color:var(--g2)}
+.tag{font-size:.78rem;font-weight:700;padding:.2rem .7rem;border-radius:99px;background:var(--lime);color:var(--g);display:inline-block}.tag.d{background:#FFD9CF;color:#B02A0C}
+.b{display:grid;grid-template-columns:70px 1fr 34px;gap:10px;align-items:center;font-size:.82rem;color:var(--mut);margin-top:.35rem}
+.t{height:8px;background:#E8EFE8;border-radius:9px;overflow:hidden}.t i{display:block;height:100%;background:var(--g2);border-radius:9px;transition:width .4s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}@media(max-width:760px){.two{grid-template-columns:1fr}.ctl{grid-template-columns:1fr 1fr 40px}}
+.btn{position:relative;overflow:hidden;padding:.7rem 1.3rem;border-radius:99px;border:0;font:700 1rem 'DM Sans';background:var(--g);color:var(--lime);cursor:pointer;isolation:isolate;transition:transform .2s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--tom);transform:translateY(101%);transition:transform .3s;z-index:-1}.btn:hover{transform:translateY(-2px);color:#fff}.btn:hover::before{transform:none}
+.drop{border:2px dashed var(--g2);border-radius:14px;padding:1.4rem;text-align:center;margin-bottom:1rem;min-height:90px;display:grid;place-items:center;transition:.3s}
+.otp{display:flex;gap:.5rem;margin-bottom:1rem}.otp b{flex:1;height:60px;display:grid;place-items:center;font:800 1.9rem 'Bricolage Grotesque';background:var(--lime);border-radius:12px}
+.otp b.pop{animation:pop .4s backwards}@keyframes pop{from{transform:scale(.5);opacity:0}}
+small{color:var(--mut);display:block;margin-top:.7rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><a href="index.html">← Back to FoodLoop</a><h1>How FoodLoop's smart parts work</h1><p>Three working simulations: NGO matching, image classification (mock) and pickup codes (mock). Everything runs in your browser.</p></header>
+<main>
+<section class="card"><h2>1. Smart NGO matching</h2><p>Score = 0.35 Distance + 0.30 Quantity + 0.20 Time + 0.15 Category. Hard rules exclude an NGO regardless of score.</p>
+<div class="ctl"><span>Donation category</span><select id="cat"><option>Cooked</option><option>Bakery</option><option>Fruits</option></select></div>
+<div class="ctl"><span>Servings available</span><input type="range" id="av" min="10" max="80" value="50"><span id="avo"></span></div>
+<div class="ctl"><span>Hours to deadline</span><input type="range" id="hr" min="0.5" max="8" step="0.5" value="4"><span id="hro"></span></div>
+<div id="out"></div>
+<small>Assumptions: distance score falls to 0 at 10 km; travel speed 20 km/h; quantity score drops as required and available servings differ.</small></section>
+<div class="two">
+<section class="card"><h2>2. Image classifier (mock)</h2><p>Returns a fixed result after a short delay. No model runs.</p><div class="drop" id="ai">No photo yet</div><button class="btn" onclick="ai()">Upload sample photo</button><small>A real version would classify the category only. It cannot judge freshness or safety.</small></section>
+<section class="card"><h2>3. Pickup code (mock)</h2><p>Random six digits. Not stored, not checked, and it does not expire.</p><div class="otp" id="otp"><b>-</b><b>-</b><b>-</b><b>-</b><b>-</b><b>-</b></div><button class="btn" onclick="otp()">Generate code</button><small>A real version stores a hash, expires it, and uses it once.</small></section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i);
+const N=[{n:'Asha Kiran Trust',d:2,r:30,p:['Cooked','Bakery']},{n:'Roti Bank Bengaluru',d:5,r:50,p:['Cooked']},{n:'Seva Shelter',d:8,r:20,p:['Bakery','Fruits']}];
+const W={D:.35,Q:.30,T:.20,C:.15},MAXD=10,SPEED=20;
+function run(){const cat=$('cat').value,av=+$('av').value,hr=+$('hr').value;$('avo').textContent=av;$('hro').textContent=hr+'h';
+ const rows=N.map(n=>{const tr=n.d/SPEED,fail=!n.p.includes(cat)?'Category not accepted':n.d>MAXD?'Too far':tr>=hr?'Cannot arrive before deadline':null;
+  const D=Math.max(0,100*(1-n.d/MAXD)),Q=Math.max(0,100-Math.abs(n.r-av)/av*100),T=Math.max(0,Math.min(100,100*(1-tr/hr))),C=n.p.includes(cat)?100:0;
+  return{n,D,Q,T,C,fail,S:W.D*D+W.Q*Q+W.T*T+W.C*C}}).sort((a,b)=>(a.fail?1:0)-(b.fail?1:0)||b.S-a.S);
+ let top=true;$('out').innerHTML=rows.map(x=>{const best=!x.fail&&top;if(!x.fail)top=false;
+  const bar=(l,v)=>`<div class="b"><span>${l}</span><div class="t"><i style="width:${v}%"></i></div><span>${Math.round(v)}</span></div>`;
+  return`<div class="n ${x.fail?'x':''} ${best?'best':''}"><div class="h"><div><b>${x.n.n}</b><div style="color:var(--mut);font-size:.9rem">${x.n.d} km, needs ${x.n.r} servings</div></div><div style="text-align:right"><div class="s">${x.fail?'-':x.S.toFixed(1)}</div>${x.fail?`<span class="tag d">Excluded: ${x.fail}</span>`:best?'<span class="tag">Recommended</span>':''}</div></div>${bar('Distance',x.D)}${bar('Quantity',x.Q)}${bar('Time',x.T)}${bar('Category',x.C)}</div>`}).join('')}
+['cat','av','hr'].forEach(i=>$(i).addEventListener('input',run));run();
+function ai(){const e=$('ai');e.textContent='Analysing photo...';setTimeout(()=>{e.innerHTML='<div>Predicted: <b>Cooked meals</b><br>Confidence: 94%<br><small>Fixed demo result</small></div>'},900)}
+function otp(){const c=String(Math.floor(1e5+Math.random()*9e5)).split('');document.querySelectorAll('#otp b').forEach((b,i)=>{b.textContent=c[i];b.classList.remove('pop');void b.offsetWidth;b.style.animationDelay=i*.07+'s';b.classList.add('pop')})}
+</script></body></html>

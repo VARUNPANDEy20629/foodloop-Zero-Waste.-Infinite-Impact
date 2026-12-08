@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>FoodLoop – Sign in or create account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --f: #1B4D38;
+      --f-dark: #0F3D2E;
+      --g: #16A34A;
+      --lime: #CDEB5A;
+      --m: #DCFCE7;
+      --bg: #F5F8F2;
+      --t: #111827;
+      --mu: #4B5563;
+      --ln: #DCE5DC;
+      --err: #B91C1C;
+      --err-bg: #FEF2F2;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font: 15px/1.5 Inter, system-ui, sans-serif;
+      color: var(--t);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+    input { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 3px solid var(--f); outline-offset: 2px; }
+    .ic { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) 1.05fr;
+      min-height: 100vh;
+    }
+
+    /* Left Auth Column */
+    .auth-pane {
+      background: linear-gradient(180deg, #1E4D3B 0%, #6A9A84 44%, #EAF3EC 84%, #F7FAF7 100%);
+      padding: 28px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .brand {
+      text-align: center;
+      color: #fff;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+    }
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(205, 235, 90, 0.45);
+      display: grid;
+      place-items: center;
+      color: var(--lime);
+      backdrop-filter: blur(8px);
+    }
+    .brand-name {
+      font: 800 1.45rem 'Bricolage Grotesque', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+      color: #DDF7C8;
+    }
+    .brand-tag {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.02em;
+    }
+
+    .auth-head {
+      text-align: center;
+      color: #0D1F17;
+      margin-top: 2px;
+    }
+    .auth-head h1 {
+      font: 800 clamp(1.7rem, 2.6vw, 2.1rem)/1.1 'Bricolage Grotesque', system-ui, sans-serif;
+      color: #0B1912;
+      letter-spacing: -0.02em;
+    }
+    .auth-head p {
+      font-size: 0.9rem;
+      color: #1F352B;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 24px;
+      width: min(420px, 100%);
+      box-shadow: 0 20px 44px rgba(15, 31, 24, 0.16);
+    }
+
+    .notice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: var(--f-dark);
+      padding: 9px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 14px;
+    }
+    legend {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--f);
+      margin-bottom: 6px;
+    }
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .role-opt { position: relative; }
+    .role-opt input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+    .role-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      min-height: 54px;
+      border: 1.5px solid var(--ln);
+      border-radius: 10px;
+      background: #F9FBF9;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--mu);
+      transition: .15s;
+      text-align: center;
+    }
+    .role-chip:hover { border-color: var(--g); color: var(--f); }
+    .role-opt input:checked + .role-chip {
+      border-color: var(--f);
+      background: #ECFDF5;
+      color: var(--f);
+      box-shadow: 0 0 0 1px var(--f);
+    }
+    .role-opt input:focus-visible + .role-chip {
+      outline: 3px solid var(--f);
+      outline-offset: 2px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-block-end: 12px;
+    }
+    .field label {
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--f);
+    }
+    .hint {
+      color: var(--mu);
+      font-size: 0.78rem;
+    }
+    .in-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .in {
+      width: 100%;
+      padding: 10px 12px;
+      min-height: 46px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      border: 1px solid #D1DBD0;
+      border-radius: 10px;
+      background: #F9FBF9;
+      transition: .15s;
+    }
+    .in:focus {
+      background: #fff;
+      border-color: var(--g);
+      box-shadow: 0 0 0 3px #BBF7D0;
+      outline: 0;
+    }
+    .in.has-toggle { padding-inline-end: 46px; }
+    .pw-toggle {
+      position: absolute;
+      inset-inline-end: 4px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--mu);
+    }
+    .pw-toggle:hover { background: #E5EAE3; color: var(--f); }
+
+    :is(.in:user-invalid, .in.user-invalid-fallback) {
+      border-color: var(--err);
+      background: var(--err-bg);
+    }
+    :is(.in:user-valid, .in.user-valid-fallback) {
+      border-color: var(--g);
+    }
+    .error-msg {
+      display: none;
+      color: var(--err);
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+    .field:has(:is(.in:user-invalid, .in.user-invalid-fallback)) .error-msg {
+      display: block;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--f);
+    }
+    .text-link {
+      color: var(--f);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    .btn {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      min-height: 46px;
+      width: 100%;
+      border-radius: 10px;
+      font-weight: 600;
+      background: var(--f);
+      color: #fff;
+      transition: .18s;
+    }
+    .btn:hover { background: var(--g); transform: translateY(-1px); box-shadow: 0 8px 18px rgba(22, 163, 74, 0.25); }
+    .btn.s {
+      background: #fff;
+      color: var(--f);
+      border: 1px solid var(--ln);
+      box-shadow: none;
+    }
+    .btn.s:hover { background: var(--m); }
+    .btn.sm {
+      width: auto;
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+    }
+
+    .below-card {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #1F352B;
+      display: grid;
+      gap: 8px;
+      width: min(420px, 100%);
+    }
+    .below-card .switch-btn {
+      color: var(--f-dark);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Right Impact Showcase Column */
+    .impact-pane {
+      position: relative;
+      min-height: 420px;
+      overflow: hidden;
+      background: #0F3D2E;
+      display: flex;
+      align-items: flex-end;
+      padding: 36px;
+    }
+    .impact-pane img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+    .impact-pane::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 31, 24, 0.12) 0%, rgba(15, 31, 24, 0.65) 100%);
+    }
+    .quote-card {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      background: rgba(15, 24, 20, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 20px 24px;
+      color: #fff;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .quote-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(205, 235, 90, 0.16);
+      border: 1px solid rgba(205, 235, 90, 0.45);
+      color: var(--lime);
+      display: grid;
+      place-items: center;
+    }
+    .quote-card blockquote {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ECFDF5;
+    }
+    .quote-card blockquote span { color: var(--lime); }
+    .quote-card cite {
+      display: block;
+      font-style: normal;
+      font-size: 0.85rem;
+      color: #D1FAE5;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* Floating Assistant Button + Native Popover */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--g);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 28px rgba(15, 61, 46, 0.35);
+      z-index: 40;
+      transition: .2s;
+    }
+    .fab:hover { background: var(--f-dark); transform: scale(1.06); }
+    #help-popover {
+      position: fixed;
+      inset: auto 20px 84px auto;
+      margin: 0;
+      width: min(320px, calc(100vw - 40px));
+      background: #fff;
+      border: 1px solid var(--ln);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15, 31, 24, 0.22);
+      color: var(--t);
+    }
+    #help-popover h2 { font-size: 1rem; color: var(--f); margin-bottom: 6px; }
+    #help-popover p { font-size: 0.85rem; color: var(--mu); margin-bottom: 10px; }
+
+    dialog {
+      margin: auto;
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      padding: 24px;
+      width: min(400px, 92vw);
+      box-shadow: 0 20px 44px rgba(15, 31, 24, 0.25);
+    }
+    dialog::backdrop { background: rgba(15, 31, 24, 0.65); }
+
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .impact-pane { min-height: 300px; padding: 24px; }
+    }
+    @media (max-width: 440px) {
+      .roles { grid-template-columns: repeat(3, 1fr); }
+      .card { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="split">
+    <main class="auth-pane">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i data-lucide="refresh-cw" class="ic"></i></div>
+        <div class="brand-name">FoodLoop</div>
+        <div class="brand-tag">Zero Waste. Infinite Impact</div>
+      </div>
+
+      <div class="auth-head">
+        <h1 id="auth-heading">Welcome Back</h1>
+        <p id="auth-sub">Connect to minimize waste and maximize impact.</p>
+      </div>
+
+      <section class="card" aria-labelledby="auth-heading">
+        <div id="active-session"></div>
+
+        <form id="auth-form" method="post" novalidate>
+          <fieldset>
+            <legend>Continue as</legend>
+            <div class="roles" id="role-list"></div>
+          </fieldset>
+
+          <div class="field" id="name-field" hidden>
+            <label for="full-name">Full or organization name <span aria-hidden="true">*</span></label>
+            <span id="name-hint" class="hint">At least 2 characters (e.g., Green Fork).</span>
+            <input
+              type="text"
+              id="full-name"
+              name="name"
+              autocomplete="name"
+              minlength="2"
+              pattern="[\p{L}\p{N}.&' \-]{2,}"
+              enterkeyhint="next"
+              aria-describedby="name-hint"
+              data-error="name-error"
+              class="in"
+            >
+            <div id="name-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter a valid name with at least 2 characters.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <span id="email-hint" class="hint">Format: name@company.com</span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="username"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="none"
+              enterkeyhint="next"
+              placeholder="Eg:- johndoe@gmail.com"
+              required
+              aria-describedby="email-hint"
+              data-error="email-error"
+              class="in"
+            >
+            <div id="email-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter an email address in the format name@company.com.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password <span aria-hidden="true">*</span></label>
+            <span id="password-hint" class="hint">At least 6 characters.</span>
+            <div class="in-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                minlength="6"
+                enterkeyhint="done"
+                placeholder="••••••••••••"
+                required
+                aria-describedby="password-hint"
+                data-error="password-error"
+                class="in has-toggle"
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                class="pw-toggle"
+                aria-pressed="false"
+                aria-label="Show password"
+                aria-describedby="toggle-warning"
+              >
+                <i data-lucide="eye" class="ic"></i>
+              </button>
+              <span id="toggle-warning" class="visually-hidden">Warning: this displays your password on the screen.</span>
+            </div>
+            <div id="password-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Password must be at least 6 characters long.
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <button type="button" class="text-link" id="forgot-btn">Forgot Password?</button>
+            <a class="text-link" href="index.html">← Back to Home</a>
+          </div>
+
+          <button type="submit" class="btn" id="submit-btn">Login</button>
+        </form>
+      </section>
+
+      <div class="below-card">
+        <div>
+          <span id="switch-prompt">Don't have an account?</span>
+          <button type="button" class="switch-btn" id="switch-mode-btn">Sign up as a Supplier, Volunteer or NGO</button>
+        </div>
+        <button type="button" class="btn s" id="skip-btn" style="background:rgba(255,255,255,0.85)">Skip and explore as restaurant</button>
+      </div>
+    </main>
+
+    <aside class="impact-pane" aria-label="FoodLoop community impact">
+      <img src="assets/volunteer-rescue.jpg" alt="Smiling FoodLoop volunteer holding a box of fresh surplus produce and packaged meals" width="960" height="1080" fetchpriority="high">
+      <figure class="quote-card">
+        <div class="quote-icon" aria-hidden="true"><i data-lucide="hand-heart" class="ic"></i></div>
+        <div>
+          <blockquote>"Last year alone, we rescued over <span>50 tons</span> of food and served <span>20,000 meals</span> to those in need."</blockquote>
+          <figcaption><cite>— The Food Loop Impact Report</cite></figcaption>
+        </div>
+      </figure>
+    </aside>
+  </div>
+
+  <button type="button" class="fab" popovertarget="help-popover" aria-label="Open FoodLoop quick help">
+    <i data-lucide="bot" class="ic"></i>
+  </button>
+
+  <div id="help-popover" popover="auto">
+    <h2>FoodLoop Quick Guide</h2>
+    <p>Pick a role (Restaurant, NGO, Volunteer, or Admin) and either sign in or click <b>Skip and explore</b> to test that dashboard immediately.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn sm" href="simulations.html">Try Simulations</a>
+      <a class="btn s sm" href="foodloop-app.html">Product UI</a>
+    </div>
+  </div>
+
+  <dialog id="forgot-dialog" closedby="any" aria-labelledby="forgot-title">
+    <h2 id="forgot-title" style="font-size:1.15rem;color:var(--f);margin-bottom:6px">Password reset (prototype)</h2>
+    <p style="font-size:0.9rem;color:var(--mu);margin-bottom:16px">This frontend prototype stores a demo session locally in your browser. Use <b>Skip and explore</b> or create a fresh demo account to continue.</p>
+    <form method="dialog">
+      <button class="btn" value="close">Got it</button>
+    </form>
+  </dialog>
+
+  <script>
+    const SESSION_KEY = 'foodloop_session';
+    const ROLES = [
+      ['restaurant', 'utensils', 'Restaurant'],
+      ['supplier', 'warehouse', 'Supplier'],
+      ['ngo', 'heart-handshake', 'NGO'],
+      ['volunteer', 'bike', 'Volunteer'],
+      ['admin', 'shield-check', 'Admin']
+    ];
+    const DEFAULT_NAMES = {
+      restaurant: 'Green Fork',
+      supplier: 'FreshHarvest Supply',
+      ngo: 'Asha Kiran Trust',
+      volunteer: 'Arjun K.',
+      admin: 'Platform admin'
+    };
+
+    const params = new URLSearchParams(location.search);
+    const initialTab = params.get('tab') === 'register' ? 'register' : 'login';
+    const paramRole = params.get('role');
+    const initialRole = ROLES.some(r => r[0] === paramRole) ? paramRole : 'restaurant';
+    const nextParam = params.get('next');
+    const safeNext = (nextParam === 'index.html' || nextParam === 'foodloop-app.html') ? nextParam : 'foodloop-app.html';
+
+    let mode = initialTab;
+    let selectedRole = initialRole;
+
+    const $ = s => document.querySelector(s);
+    const form = $('#auth-form');
+    const nameField = $('#name-field');
+    const nameInput = $('#full-name');
+    const emailInput = $('#email');
+    const pwInput = $('#password');
+    const pwToggle = $('#toggle-password');
+    const submitBtn = $('#submit-btn');
+    const skipBtn = $('#skip-btn');
+    const switchBtn = $('#switch-mode-btn');
+
+    function renderSessionBanner() {
+      const el = $('#active-session');
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (saved && saved.role && DEFAULT_NAMES[saved.role]) {
+          const who = saved.name || DEFAULT_NAMES[saved.role];
+          el.innerHTML = `<div class="notice"><span>Signed in as <b></b> (${saved.role})</span><span style="display:flex;gap:6px"><a class="btn sm" href="${safeNext}">Continue</a><button type="button" class="btn s sm" id="clear-session-btn">Sign out</button></span></div>`;
+          el.querySelector('b').textContent = who;
+          $('#clear-session-btn').addEventListener('click', () => {
+            localStorage.removeItem(SESSION_KEY);
+            el.innerHTML = '';
+          });
+          return;
+        }
+      } catch {}
+      if (params.get('signedout') === '1') {
+        el.innerHTML = '<div class="notice" role="status"><span>You have been signed out.</span></div>';
+      }
+    }
+
+    function renderRoles() {
+      const list = $('#role-list');
+      list.innerHTML = ROLES.map(([id, icon, label]) => `
+        <label class="role-opt">
+          <input type="radio" name="role" value="${id}" ${selectedRole === id ? 'checked' : ''}>
+          <span class="role-chip">
+            <i data-lucide="${icon}" class="ic"></i>
+            <span>${label}</span>
+          </span>
+        </label>
+      `).join('');
+      list.querySelectorAll('input[name="role"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          selectedRole = radio.value;
+          updateSkipLabel();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function updateSkipLabel() {
+      skipBtn.textContent = `Skip and explore as ${selectedRole}`;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isReg = mode === 'register';
+      $('#auth-heading').textContent = isReg ? 'Join FoodLoop' : 'Welcome Back';
+      $('#auth-sub').textContent = isReg
+        ? 'Create your Supplier, Volunteer or NGO account.'
+        : 'Connect to minimize waste and maximize impact.';
+      submitBtn.textContent = isReg ? 'Create Account' : 'Login';
+      $('#switch-prompt').textContent = isReg ? 'Already have an account?' : "Don't have an account?";
+      switchBtn.textContent = isReg ? 'Log in here' : 'Sign up as a Supplier, Volunteer or NGO';
+      nameField.hidden = !isReg;
+      nameInput.required = isReg;
+      pwInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      if (!isReg) {
+        nameInput.value = '';
+        clearControlState(nameInput);
+      }
+    }
+
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+    let announceTimer;
+    let announcedField;
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+
+    function linkError(el, shown) {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    }
+
+    function clearControlState(el) {
+      el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+      el.setAttribute('aria-invalid', 'false');
+      linkError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+    }
+
+    function spokenText(node) {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach(n => n.remove());
+      copy.querySelectorAll('[role="img"][aria-label]').forEach(n => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+      return copy.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    function announceError(el) {
+      const error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + spokenText(error);
+      }, 500);
+    }
+
+    function syncAria(el, announce = false, forceCheck = false) {
+      if (!el.matches?.('input') || el.type === 'radio') return;
+      if (el.closest('[hidden]')) return;
+      const invalid = forceCheck
+        ? !el.validity.valid
+        : (supportsUserInvalid ? el.matches(':user-invalid') : el.classList.contains('user-invalid-fallback'));
+      if (forceCheck) {
+        el.classList.toggle('user-invalid-fallback', invalid);
+        el.classList.toggle('user-valid-fallback', !invalid);
+      }
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+    }
+
+    document.querySelectorAll('#auth-form input:not([type="radio"])').forEach(el => syncAria(el));
+    form.addEventListener('blur', e => {
+      if (e.target.matches('input:not([type="radio"])')) {
+        syncAria(e.target, true, !supportsUserInvalid && e.target.value.length > 0);
+      }
+    }, true);
+    form.addEventListener('input', e => {
+      if (e.target.hasAttribute('aria-invalid')) {
+        syncAria(e.target, false, e.target.classList.contains('user-invalid-fallback'));
+      }
+    });
+
+    pwToggle.addEventListener('click', () => {
+      const showing = pwInput.type === 'text';
+      pwInput.type = showing ? 'password' : 'text';
+      pwToggle.setAttribute('aria-pressed', String(!showing));
+      pwToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      pwToggle.innerHTML = `<i data-lucide="${showing ? 'eye' : 'eye-off'}" class="ic"></i>`;
+      lucide.createIcons();
+    });
+
+    switchBtn.addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
+    $('#forgot-btn').addEventListener('click', () => $('#forgot-dialog').showModal());
+
+    function completeAuth(isDemo) {
+      const displayName = !isDemo && mode === 'register' && nameInput.value.trim()
+        ? nameInput.value.trim()
+        : DEFAULT_NAMES[selectedRole];
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        role: selectedRole,
+        name: displayName,
+        email: isDemo ? null : emailInput.value.trim(),
+        demo: Boolean(isDemo),
+        authenticatedAt: new Date().toISOString()
+      }));
+      location.href = safeNext;
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const controls = [...form.querySelectorAll('input:not([type="radio"])')].filter(el => !el.closest('[hidden]'));
+      let firstInvalid = null;
+      for (const el of controls) {
+        if (!el.checkValidity()) {
+          announced.add(el);
+          syncAria(el, false, true);
+          if (!firstInvalid) firstInvalid = el;
+        } else {
+          syncAria(el, false, true);
+        }
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      completeAuth(false);
+    });
+
+    skipBtn.addEventListener('click', () => completeAuth(true));
+
+    renderSessionBanner();
+    renderRoles();
+    setMode(initialTab);
+    updateSkipLabel();
+  </script>
+</body>
+</html>

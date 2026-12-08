@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodLoop – Surplus food, back in circulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0F3D2E;--g2:#1B6B4F;--lime:#CDEB5A;--ink:#0F1F18;--bg:#F5F8F2;--tom:#FF5A36;--mut:#5B6B62;--line:#DCE5DC}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.55 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3,.disp{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05}
+button{font:inherit;cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.btn{position:relative;overflow:hidden;padding:.8rem 1.4rem;border-radius:999px;font-weight:700;background:var(--lime);color:var(--g);isolation:isolate;transition:transform .2s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--g);transform:translateY(101%);transition:transform .3s;z-index:-1}
+.btn:hover{transform:translateY(-2px);color:var(--lime)}.btn:hover::before{transform:none}
+.btn.dark{background:var(--g);color:var(--lime)}.btn.dark::before{background:var(--tom)}.btn.dark:hover{color:#fff}
+.btn.sm{padding:.45rem .9rem;font-size:.85rem}
+.hide{display:none!important}
+/* landing */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 5vw;position:absolute;inset:0 0 auto;z-index:5;color:#fff}
+.logo{font:800 1.5rem 'Bricolage Grotesque';display:flex;gap:.5rem;align-items:center}
+.logo i{width:26px;height:26px;border:5px solid var(--lime);border-right-color:transparent;border-radius:50%;transition:transform .6s}.logo:hover i{transform:rotate(360deg)}
+.nav a.l{margin-right:1.6rem;position:relative}.nav a.l::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--lime);transition:width .25s}.nav a.l:hover::after{width:100%}
+.hero{background:var(--g);color:#fff;min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:2rem;padding:7rem 5vw 4rem;overflow:hidden}
+.hero h1{font-size:clamp(2.6rem,6vw,5.4rem);font-weight:800}.hero h1 span{color:var(--lime)}
+.hero p{max-width:46ch;margin:1.4rem 0 2rem;color:#C9DDD2;font-size:1.15rem}
+.orbit{position:relative;aspect-ratio:1;max-width:520px;width:100%;margin:auto}
+.orbit .ring{position:absolute;inset:8%;border:2px dashed #3E7C62;border-radius:50%;animation:spin 40s linear infinite}
+.orbit .ring.r2{inset:26%;animation-duration:26s;animation-direction:reverse}
+.orbit .core{position:absolute;inset:38%;background:var(--lime);color:var(--g);border-radius:50%;display:grid;place-items:center;text-align:center;font:800 1rem/1.1 'Bricolage Grotesque';box-shadow:0 0 0 14px #ffffff14;transition:transform .3s}.orbit .core:hover{transform:scale(1.08)}
+.node{position:absolute;width:74px;height:74px;margin:-37px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center;font-size:1.8rem;box-shadow:0 10px 30px #0006;transition:.3s;cursor:default}
+.node:hover{background:var(--tom);transform:scale(1.2) rotate(-8deg)}
+.orbit .spinner{position:absolute;inset:0;animation:spin 40s linear infinite}.orbit .spinner .node{animation:spin 40s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tick{background:var(--lime);color:var(--g);overflow:hidden;white-space:nowrap;font:700 1.1rem 'Bricolage Grotesque';padding:.8rem 0}
+.tick div{display:inline-block;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.sec{padding:5rem 5vw}.sec h2{font-size:clamp(2rem,4vw,3.2rem);max-width:18ch;margin-bottom:2.5rem}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.4rem;counter-increment:s;transition:.3s;position:relative}
+.step::before{content:counter(s);font:800 2.6rem 'Bricolage Grotesque';color:var(--lime);-webkit-text-stroke:1.5px var(--g);display:block}
+.step:hover{transform:translateY(-8px) rotate(-1deg);background:var(--g);color:#fff;border-color:var(--g)}.step:hover p{color:#C9DDD2}
+.step p{color:var(--mut);font-size:.92rem;transition:.3s}
+.roles{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
+.role{border-radius:22px;padding:1.6rem;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:.35s;color:inherit}
+.role .em{font-size:2.6rem;transition:transform .35s}.role:hover .em{transform:scale(1.3) translateX(10px)}.role:hover{transform:translateY(-6px);box-shadow:0 20px 40px #0F3D2E33}
+.role h3{font-size:1.6rem}.role small{opacity:.75;display:block;margin-top:.4rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;background:var(--g);color:#fff;border-radius:26px;padding:2.5rem}
+.stats b{font:800 3rem 'Bricolage Grotesque';color:var(--lime);display:block}
+footer{padding:2rem 5vw;color:var(--mut);display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+/* modal */
+.modal{position:fixed;inset:0;background:#0F1F18cc;display:grid;place-items:center;z-index:50;animation:fi .25s}
+.modal>div{background:#fff;border-radius:26px;padding:2rem;width:min(560px,92vw);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes fi{from{opacity:0}}@keyframes pop{from{transform:scale(.85);opacity:0}}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1.2rem 0}
+.pick button{padding:1rem;border-radius:16px;background:var(--bg);border:2px solid var(--line);text-align:left;transition:.2s}.pick button:hover{border-color:var(--g2);transform:translateY(-3px)}
+.pick button b{display:block}.pick button small{color:var(--mut)}
+/* RESTAURANT: light kitchen-pass, top bar */
+.rest{min-height:100vh;background:#fff}
+.rtop{display:flex;align-items:center;gap:2rem;padding:1rem 5vw;background:var(--g);color:#fff;position:sticky;top:0;z-index:10}
+.rtop nav{display:flex;gap:.3rem;flex:1}.rtop nav button{background:none;color:#C9DDD2;padding:.5rem 1rem;border-radius:99px;transition:.2s}
+.rtop nav button:hover{background:#ffffff1f;color:#fff}.rtop nav button.on{background:var(--lime);color:var(--g);font-weight:700}
+.rwrap{padding:2rem 5vw;max-width:1250px;margin:auto;animation:fi .4s}
+.rwrap h1{font-size:2.4rem;margin-bottom:.3rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.6rem 0}
+.kpi{border-radius:20px;padding:1.2rem 1.4rem;background:var(--bg);transition:.3s}.kpi:hover{background:var(--lime);transform:rotate(-1.2deg) scale(1.03)}
+.kpi b{font:800 2.4rem 'Bricolage Grotesque';display:block}.kpi span{color:var(--mut)}
+.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.2rem}
+.ticket{background:#FFFDF3;border:1.5px solid var(--ink);border-radius:14px;padding:1.2rem;position:relative;transition:.3s;box-shadow:5px 5px 0 var(--ink)}
+.ticket::after{content:"";position:absolute;left:12px;right:12px;bottom:56px;border-top:2px dashed #bbb}
+.ticket:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--tom)}
+.ticket h3{font-size:1.4rem}.ticket .meta{color:var(--mut);font-size:.9rem;margin:.4rem 0 1.5rem}
+.ticket .foot{display:flex;justify-content:space-between;align-items:center;margin-top:2.3rem}
+.pill{padding:.2rem .7rem;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--lime);color:var(--g)}.pill.w{background:#FFD9CF;color:#B02A0C}.pill.b{background:#D8E8FF;color:#1D4C99}
+.card{border:1px solid var(--line);border-radius:20px;padding:1.4rem;background:#fff}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.f label{display:grid;gap:.3rem;font-weight:700;font-size:.9rem}.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{padding:.75rem 1rem;border:2px solid var(--line);border-radius:12px;font:inherit;transition:.2s;background:#fff}
+.f input:focus,.f select:focus{border-color:var(--g2);outline:0;box-shadow:0 0 0 4px #CDEB5A66}
+.drop{border:2px dashed var(--g2);border-radius:16px;padding:1.5rem;text-align:center;cursor:pointer;transition:.25s}.drop:hover{background:var(--lime)}
+.bar{height:10px;background:#e8efe8;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g2);border-radius:9px;transition:width .8s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem;border-radius:14px;transition:.2s}.row:hover{background:var(--bg);transform:translateX(6px)}
+/* ADMIN: dark dense console, left rail */
+.adm{display:grid;grid-template-columns:220px 1fr;min-height:100vh;background:#0B1220;color:#D6DEEE;font:14px/1.5 'IBM Plex Sans',sans-serif}
+.adm h1,.adm h3,.adm b{font-family:'IBM Plex Sans';letter-spacing:0;font-weight:600}
+.rail{background:#080D18;border-right:1px solid #1F2B45;padding:1.2rem .8rem;display:flex;flex-direction:column;gap:.2rem}
+.rail .logo{color:#FFB020;margin:0 .6rem 1.4rem;font:600 1.1rem 'IBM Plex Sans'}.rail .logo i{border-color:#FFB020;border-right-color:transparent;width:20px;height:20px;border-width:4px}
+.rail button{background:none;color:#8A97B4;text-align:left;padding:.6rem .8rem;border-radius:6px;border-left:3px solid transparent;transition:.2s}
+.rail button:hover{background:#121B2E;color:#fff;padding-left:1.2rem}.rail button.on{background:#121B2E;color:#FFB020;border-left-color:#FFB020}
+.amain{padding:1.4rem 1.8rem;overflow:auto;animation:fi .4s}
+.atop{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}.atop h1{font-size:1.4rem}
+.akpi{display:grid;grid-template-columns:repeat(6,1fr);gap:.7rem;margin-bottom:1rem}
+.ak{background:#121B2E;border:1px solid #1F2B45;border-radius:6px;padding:.8rem;transition:.2s;position:relative;overflow:hidden}
+.ak::before{content:"";position:absolute;left:0;top:0;height:2px;width:0;background:#FFB020;transition:width .4s}.ak:hover::before{width:100%}.ak:hover{border-color:#FFB020}
+.ak b{font-size:1.5rem;display:block;font-variant-numeric:tabular-nums;color:#fff}.ak span{color:#8A97B4;font-size:.78rem}.up{color:#4DD4C1}
+.ag{display:grid;grid-template-columns:1.6fr 1fr;gap:.8rem;margin-bottom:.8rem}
+.ap{background:#121B2E;border:1px solid #1F2B45;border-radius:6px;padding:1rem}.ap h3{font-size:.85rem;color:#8A97B4;margin-bottom:.8rem}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:#8A97B4;font-weight:500;font-size:.78rem;padding:.4rem .5rem;border-bottom:1px solid #1F2B45}
+td{padding:.55rem .5rem;border-bottom:1px solid #18233B;font-variant-numeric:tabular-nums}tr:hover td{background:#18233B}
+.tag{font-size:.72rem;padding:.1rem .5rem;border-radius:4px;background:#1F2B45}.tag.ok{background:#0F3B36;color:#4DD4C1}.tag.pe{background:#3D2E0A;color:#FFB020}.tag.no{background:#3D1620;color:#FF6B81}
+.abtn{background:#1F2B45;color:#D6DEEE;padding:.25rem .6rem;border-radius:4px;transition:.2s}.abtn:hover{background:#FFB020;color:#000}
+.chart{display:flex;align-items:flex-end;gap:.5rem;height:150px}.chart i{flex:1;background:linear-gradient(#FFB020,#7a5410);border-radius:3px 3px 0 0;transition:.3s;position:relative;transform-origin:bottom;animation:grow .8s backwards}
+.chart i:hover{filter:brightness(1.4)}.chart i::after{content:attr(data-v);position:absolute;top:-1.3rem;left:50%;transform:translateX(-50%);font-size:.7rem;opacity:0;transition:.2s}.chart i:hover::after{opacity:1}
+@keyframes grow{from{transform:scaleY(0)}}
+.log{font:12px/1.8 ui-monospace,monospace;color:#8A97B4}.log b{color:#4DD4C1;font-family:inherit}
+/* NGO + volunteer: mobile field app */
+.field{max-width:430px;margin:0 auto;min-height:100vh;background:#fff;box-shadow:0 0 60px #0002}
+.fhead{background:var(--g2);color:#fff;padding:1.4rem;border-radius:0 0 28px 28px}
+.fbody{padding:1.2rem;display:grid;gap:.9rem;animation:fi .4s}
+.match{border:1px solid var(--line);border-radius:18px;padding:1rem;transition:.25s}.match:hover{border-color:var(--g2);transform:scale(1.02);box-shadow:0 10px 24px #1B6B4F22}
+.score{font:800 1.8rem 'Bricolage Grotesque';color:var(--g2)}
+.otp{display:flex;gap:.5rem;justify-content:center}.otp b{width:48px;height:58px;display:grid;place-items:center;font:800 1.8rem 'Bricolage Grotesque';background:var(--lime);border-radius:12px;animation:pop .5s backwards}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.8rem 1.4rem;border-radius:99px;z-index:99;animation:pop .3s}
+/* Smart Food Classifier Showcase */
+.clf-sec{background:#121417;color:#F3F4F6;border-radius:26px;padding:2.5rem;border:1px solid #262A30;transition:background .25s,color .25s}
+.clf-sec.light{background:#fff;color:var(--ink);border-color:var(--line)}
+.clf-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:1rem;margin-bottom:2rem}
+.clf-sec.light .clf-top{border-color:var(--line)}
+.clf-brand{color:#4ADE80;font:700 1rem 'Bricolage Grotesque',sans-serif}.clf-sec.light .clf-brand{color:var(--g2)}
+.clf-theme{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#E5E7EB}
+.clf-sec.light .clf-theme{background:var(--bg);color:var(--ink)}
+.clf-head{text-align:center;max-width:58ch;margin:0 auto 2rem}
+.clf-head h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin:0 auto .6rem;max-width:none}
+.clf-head p{color:#9CA3AF;font-size:.98rem}.clf-sec.light .clf-head p{color:var(--mut)}
+.clf-card{max-width:780px;margin:0 auto;background:#1C1F24;border:1px solid #2D3138;border-left:4px solid #4ADE80;border-radius:18px;padding:1.5rem;display:grid;grid-template-columns:260px 1fr;gap:1.8rem;align-items:center;box-shadow:0 20px 44px rgba(0,0,0,.35)}
+.clf-sec.light .clf-card{background:#F9FBF9;border-color:var(--line);border-left:4px solid var(--g2);box-shadow:0 12px 30px rgba(15,61,46,.08)}
+.clf-preview{background:#F3F4F6;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.clf-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.clf-meta small{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#9CA3AF;font-weight:700}
+.clf-sec.light .clf-meta small{color:var(--mut)}
+.clf-item{font:800 1.85rem 'Bricolage Grotesque',sans-serif;margin:.15rem 0 1rem}
+.clf-conf{font:800 2.4rem 'Bricolage Grotesque',sans-serif;color:#4ADE80;margin:.15rem 0 .6rem}.clf-sec.light .clf-conf{color:var(--g2)}
+progress.clf-bar{appearance:none;border:0 solid;width:100%;height:10px;border-radius:999px;background:#2D3138;overflow:clip;display:block}
+.clf-sec.light progress.clf-bar{background:#DCE5DC}
+progress.clf-bar::-webkit-progress-bar{background:transparent}
+progress.clf-bar::-webkit-progress-value{background:#4ADE80;border-radius:999px;transition:inline-size .35s}
+progress.clf-bar::-moz-progress-bar{background:#4ADE80;border-radius:999px;transition:inline-size .35s}
+.clf-actions{display:flex;justify-content:center;align-items:center;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
+.clf-pill{padding:.45rem .9rem;border-radius:999px;font-size:.84rem;font-weight:600;background:rgba(255,255,255,.08);color:#E5E7EB;transition:.2s}
+.clf-pill:hover,.clf-pill.on{background:#4ADE80;color:#0B1912}
+.clf-sec.light .clf-pill{background:#E8EFE8;color:var(--g)}.clf-sec.light .clf-pill.on,.clf-sec.light .clf-pill:hover{background:var(--g);color:#fff}
+.clf-foot{text-align:center;color:#6B7280;font-size:.78rem;margin-top:1.8rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
+.clf-sec.light .clf-foot{border-color:var(--line)}
+/* Verified Pickup Showcase */
+.vp-sec{background:linear-gradient(135deg,#071426 0%,#0C2629 52%,#0F3D2E 100%);color:#fff;border-radius:26px;padding:2.6rem;display:grid;grid-template-columns:1fr 1.15fr;gap:2.2rem;align-items:center;overflow:hidden}
+.vp-badge{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;padding:.3rem .8rem;border-radius:999px;border:1px solid rgba(45,212,191,.45);color:#2DD4BF;background:rgba(45,212,191,.08);margin-bottom:1rem}
+.vp-sec h2{font-size:clamp(2.1rem,4.4vw,3.3rem);line-height:1;margin-bottom:.9rem;max-width:none}.vp-sec h2 span{display:block;color:#2DD4BF}
+.vp-sub{color:#B6CED0;font-size:1.05rem;max-width:34ch;margin-bottom:1.8rem}
+.vp-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.vp-pil{text-align:center;font-size:.8rem;color:#CBE2E2;display:grid;justify-items:center;gap:.45rem}
+.vp-pil i{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(45,212,191,.45);display:grid;place-items:center;font-style:normal;color:#2DD4BF;font-size:1.1rem;background:rgba(45,212,191,.08)}
+.vp-visual{display:grid;gap:1rem}
+.vp-photo{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.14);aspect-ratio:16/10;background:#091522}
+.vp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.vp-photo-cap{position:absolute;inset:auto 12px 12px;background:rgba(7,20,38,.82);backdrop-filter:blur(8px);border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:.6rem .9rem;display:flex;justify-content:space-between;align-items:center;gap:.8rem;font-size:.82rem}
+.vp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.vp-step{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:.7rem .75rem;text-align:left;color:#E2F1F1;font-size:.8rem;display:flex;gap:.55rem;align-items:flex-start;transition:.2s}
+.vp-step:hover,.vp-step.on{background:rgba(45,212,191,.16);border-color:#2DD4BF;transform:translateY(-2px)}
+.vp-step b{width:22px;height:22px;border-radius:50%;background:#2DD4BF;color:#071426;display:grid;place-items:center;font-size:.75rem;flex-shrink:0}
+/* Floating Assistant FAB */
+.fab{position:fixed;right:20px;bottom:20px;width:52px;height:52px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(15,61,46,.35);z-index:40;font-size:1.35rem;transition:.2s}
+.fab:hover{background:var(--g);transform:scale(1.06)}
+#help-popover{position:fixed;inset:auto 20px 84px auto;margin:0;width:min(320px,calc(100vw - 40px));background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 18px 40px rgba(15,31,24,.22);color:var(--ink)}
+#help-popover h3{font-size:1rem;color:var(--g);margin-bottom:6px}#help-popover p{font-size:.85rem;color:var(--mut);margin-bottom:10px}
+@media(max-width:900px){.hero,.steps,.roles,.stats,.kpis,.akpi,.ag,.vp-sec,.clf-card{grid-template-columns:1fr 1fr}.hero,.vp-sec,.clf-card{grid-template-columns:1fr}.adm{grid-template-columns:1fr}.rail{flex-direction:row;overflow:auto}.rtop{flex-wrap:wrap}form.f{grid-template-columns:1fr}.nav a.l{display:none}.vp-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps,.roles,.stats,.kpis,.akpi,.ag,.vp-pillars,.vp-steps{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+let user=null,tab='overview';
+const D=[{n:'Vegetable Rice',q:50,c:'Cooked',t:'18:00',s:'Available',a:'Whitefield'},{n:'Sourdough Loaves',q:24,c:'Bakery',t:'20:30',s:'Requested',a:'Indiranagar'},{n:'Paneer Wraps',q:30,c:'Cooked',t:'16:45',s:'Approved',a:'Koramangala'},{n:'Seasonal Fruit Boxes',q:18,c:'Fruits',t:'Tomorrow',s:'Completed',a:'HSR Layout'}];
+const NGO=[['Asha Kiran Trust','2 km',30,92],['Roti Bank Bengaluru','5 km',50,84],['Seva Shelter','8 km',20,61]];
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2400)};
+const pill=s=>`<span class="pill ${s=='Requested'?'w':s=='Approved'?'b':''}">${s}</span>`;
+const CLF_SAMPLES=[
+ {id:'banana',label:'Banana',cat:'Fruits',conf:98.7,img:'assets/banana-sample.jpg'},
+ {id:'rice',label:'Vegetable Rice',cat:'Cooked meals',conf:94.2,img:'assets/volunteer-rescue.jpg'},
+ {id:'parcel',label:'Sealed Meal Pack',cat:'Packaged',conf:96.4,img:'assets/verified-pickup.jpg'}
+];
+let clfState={idx:0,customImg:null,customLabel:null,customConf:null,light:false};
+const VP_STEPS=[
+ ['1','Customer gets 6-char code','One-time 6-digit / 6-char verification code is generated and hashed on the server.'],
+ ['2','Parcel carries QR code','Restaurant attaches the pickup label with order ID and QR token.'],
+ ['3','Staff scans QR with mobile','Volunteer opens Verify Pickup and scans the parcel QR code.'],
+ ['4','Enter code to verify','One-time code is checked atomically — invalid or expired codes are rejected.'],
+ ['5','Verified & collected','Status moves to PICKUP_CONFIRMED and donation updates in real time.'],
+ ['6','Proof recorded with details','Timestamped handoff & delivery confirmation logged for full auditability.']
+];
+let vpActive=0;
+function landing(){
+ const nodes=['🍛','🥖','🍎','🥕','📦','🍲'].map((e,i)=>{const a=i/6*6.283;return `<div class="node" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%">${e}</div>`}).join('');
+ const s=CLF_SAMPLES[clfState.idx];
+ const img=clfState.customImg||s.img,item=clfState.customLabel||s.label,conf=clfState.customConf||s.conf;
+ app.innerHTML=`<header class="nav"><a class="logo" href="#"><i></i>FoodLoop</a><div><a class="l" href="#how">How it works</a><a class="l" href="#classifier">AI Classifier</a><a class="l" href="#verified-pickup">Verified Pickup</a><a class="l" href="simulations.html">Simulations</a><a class="l" href="foodloop-app.html">Product UI</a><button class="btn sm" onclick="login()">Sign in</button></div></header>
+<section class="hero"><div><h1>Food that was cooked should get <span>eaten.</span></h1><p>FoodLoop connects restaurants with NGOs and volunteers so tonight's surplus becomes someone's dinner, with every pickup verified.</p><button class="btn" onclick="login(null,'register')">Start donating</button> <button class="btn dark" onclick="login('ngo')" style="margin-left:.5rem">Find food nearby</button></div>
+<div class="orbit"><div class="ring"></div><div class="ring r2"></div><div class="spinner">${nodes}</div><div class="core">25 meals<br>unsold.<br>Now what?</div></div></section>
+<div class="tick"><div>${'Listed &nbsp;•&nbsp; Matched &nbsp;•&nbsp; Requested &nbsp;•&nbsp; Collected &nbsp;•&nbsp; Delivered &nbsp;•&nbsp; '.repeat(8)}</div></div>
+<section class="sec" id="how"><h2>From kitchen pass to someone's plate in five steps</h2><div class="steps">
+${[['List','Restaurant posts servings, storage and a pickup deadline.'],['Match','Score ranks NGOs by distance, quantity, time and category.'],['Request','The best-fit NGO reserves the food.'],['Collect','Volunteer scans a one-time QR or OTP.'],['Deliver','Everyone is notified and impact updates.']].map(x=>`<div class="step"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></section>
+<section class="sec" id="classifier" style="padding-top:0">
+ <div class="clf-sec ${clfState.light?'light':''}" id="clf-box">
+  <div class="clf-top">
+   <span class="clf-brand">Fruit &amp; Vegetable Classifier</span>
+   <button type="button" class="clf-theme" id="clf-theme-btn" aria-label="Toggle classifier theme" aria-pressed="${!clfState.light}">${clfState.light?'🌙':'☀'}</button>
+  </div>
+  <div class="clf-head">
+   <h2>Smart Food Classification System</h2>
+   <p>Upload an image of fruits, vegetables, or surplus meals to identify the item with AI-powered category preview. Helping ensure food safety and quality control.</p>
+  </div>
+  <div class="clf-card">
+   <div class="clf-preview"><img id="clf-img" src="${img}" alt="${item}" width="400" height="300"></div>
+   <div class="clf-meta">
+    <small>Classified Item</small>
+    <div class="clf-item" id="clf-item">${item}</div>
+    <small>Confidence</small>
+    <div class="clf-conf" id="clf-conf">${conf}%</div>
+    <progress class="clf-bar" id="clf-bar" value="${conf}" max="100" aria-label="Classification confidence"></progress>
+    <p style="font-size:.82rem;opacity:.75;margin-top:.7rem">Category suggestion only. Provider confirms storage and safety.</p>
+   </div>
+  </div>
+  <div class="clf-actions">
+   <input type="file" id="clf-file" accept="image/*" hidden>
+   <button type="button" class="btn sm" id="clf-upload-btn">Analyze Another Image</button>
+   ${CLF_SAMPLES.map((x,i)=>`<button type="button" class="clf-pill ${!clfState.customImg&&clfState.idx===i?'on':''}" onclick="pickClf(${i})">${x.label}</button>`).join('')}
+  </div>
+  <div class="clf-foot">FoodLoop Category Preview &bull; Food Safety Quality Control System</div>
+ </div>
+</section>
+<section class="sec" id="verified-pickup" style="padding-top:0">
+ <div class="vp-sec">
+  <div>
+   <span class="vp-badge">NEW FEATURE</span>
+   <h2>Verified <span>Pickup</span></h2>
+   <p class="vp-sub">Verify the right order. Protect every pickup.</p>
+   <div class="vp-pillars">
+    <div class="vp-pil"><i>🛡️</i><span>Verify with QR</span></div>
+    <div class="vp-pil"><i>👤</i><span>Right NGO. Right order.</span></div>
+    <div class="vp-pil"><i>📷</i><span>Proof recorded</span></div>
+    <div class="vp-pil"><i>🔒</i><span>Disputes solved</span></div>
+   </div>
+  </div>
+  <div class="vp-visual">
+   <div class="vp-photo">
+    <img src="assets/verified-pickup.jpg" alt="Smartphone scanning a QR pickup code label on a kraft food bag" width="800" height="500" loading="lazy">
+    <div class="vp-photo-cap" id="vp-live"><b>Step ${VP_STEPS[vpActive][0]}: ${VP_STEPS[vpActive][1]}</b><span style="color:#2DD4BF">${VP_STEPS[vpActive][2]}</span></div>
+   </div>
+   <div class="vp-steps">
+    ${VP_STEPS.map((st,i)=>`<button type="button" class="vp-step ${vpActive===i?'on':''}" onclick="pickVp(${i})"><b>${st[0]}</b><span>${st[1]}</span></button>`).join('')}
+   </div>
+  </div>
+ </div>
+</section>
+<section class="sec" id="who" style="padding-top:0"><h2>Pick your side of the loop</h2><div class="roles">
+<button class="role" style="background:var(--lime)" onclick="login('restaurant')"><span class="em">🍳</span><div><h3>Restaurants</h3><small>List surplus in under a minute</small></div></button>
+<button class="role" style="background:#ECFDF5;border:1px solid #A7F3D0" onclick="login('supplier')"><span class="em">📦</span><div><h3>Suppliers</h3><small>Dispatch bulk crates &amp; pallets</small></div></button>
+<button class="role" style="background:#fff;border:1px solid var(--line)" onclick="login('ngo')"><span class="em">🏠</span><div><h3>NGOs</h3><small>Get matched to food near you</small></div></button>
+<button class="role" style="background:var(--tom);color:#fff" onclick="login('volunteer')"><span class="em">🛵</span><div><h3>Volunteers</h3><small>Pick up, verify, deliver</small></div></button>
+<button class="role" style="background:#0B1220;color:#FFB020" onclick="login('admin')"><span class="em">🛡️</span><div><h3>Admins</h3><small>Verify, monitor, resolve</small></div></button></div></section>
+<section class="sec" id="impact" style="padding-top:0"><div class="stats">${[['48,200','servings redistributed'],['312','active restaurants'],['96','verified NGOs'],['99.2%','pickups verified']].map(s=>`<div><b data-n>${s[0]}</b>${s[1]}</div>`).join('')}</div><p style="color:var(--mut);margin-top:.8rem;font-size:.85rem">Demo figures for the project prototype, not real measurements.</p></section>
+<footer><span>FoodLoop does not certify food safety. Providers declare condition and storage.</span><span>Major project 2026</span></footer>
+<button type="button" class="fab" popovertarget="help-popover" aria-label="Open FoodLoop quick help">🤖</button>
+<div id="help-popover" popover="auto"><h3>FoodLoop Assistant</h3><p>Explore the <b>Smart Food Classifier</b> above, test <b>Verified Pickup</b> steps, or sign in to open a role dashboard.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn sm" href="auth.html">Sign in</a><a class="btn sm dark" href="simulations.html">Simulations</a></div></div>`;
+ $('#clf-theme-btn')?.addEventListener('click',()=>{clfState.light=!clfState.light;landing()});
+ $('#clf-upload-btn')?.addEventListener('click',()=>$('#clf-file')?.click());
+ $('#clf-file')?.addEventListener('change',e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const n=f.name.toLowerCase();
+   const guess=n.includes('banana')?'Banana':n.includes('bread')||n.includes('cake')?'Bakery':n.includes('rice')||n.includes('curry')?'Cooked meals':'Fresh Produce';
+   clfState.customImg=reader.result;clfState.customLabel=guess;clfState.customConf=96.8;
+   landing();toast('Image analyzed: '+guess);
+  };
+  reader.readAsDataURL(f);
+ });
+}
+function pickClf(i){clfState.idx=i;clfState.customImg=null;clfState.customLabel=null;clfState.customConf=null;landing()}
+function pickVp(i){vpActive=i;landing()}
+function login(pre,tabMode){const q=new URLSearchParams({next:'foodloop-app.html'});if(pre)q.set('role',pre);if(tabMode)q.set('tab',tabMode);location.href=`auth.html?${q.toString()}`}
+function out(){localStorage.removeItem('foodloop_session');location.href='auth.html?tab=login&signedout=1'}
+function render(){({restaurant:rest,admin:adm,ngo:ngo,volunteer:vol})[user]()}
+/* restaurant */
+function rest(){
+ const nav=[['overview','Overview'],['add','Add donation'],['listings','My listings'],['requests','Requests']];
+ let v='';
+ if(tab=='overview')v=`<h1 class="disp">Good evening, Meera.</h1><p style="color:var(--mut)">25 meals are still unsold. List them before 6 pm.</p><div class="kpis">${[['128','Total donations'],['3','Available now'],['119','Completed'],['2','Pending requests']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div><div class="tickets">${D.map(tk).join('')}</div>`;
+ if(tab=='listings')v=`<h1 class="disp">My listings</h1><br><div class="tickets">${D.map(tk).join('')}</div>`;
+ if(tab=='add')v=`<h1 class="disp">List surplus food</h1><p style="color:var(--mut);margin-bottom:1.4rem">AI suggests a category from your photo. You can change it.</p><div class="card"><form class="f" onsubmit="event.preventDefault();toast('Donation listed');tab='listings';render()">
+ <div class="full drop" onclick="ai()" id="drop">📷 Click to upload a food photo</div>
+ <label>Food name<input required placeholder="Vegetable rice"></label><label>Category<select id="cat"><option>Cooked meals</option><option>Bakery</option><option>Fruits</option><option>Vegetables</option><option>Packaged</option></select></label>
+ <label>Servings<input type="number" min="1" required value="30"></label><label>Pickup deadline<input type="datetime-local" required></label>
+ <label>Storage<select><option>Refrigerated</option><option>Room temperature</option><option>Hot-held</option></select></label><label>Prepared at<input type="time"></label>
+ <label class="full" style="flex-direction:row;display:flex;gap:.6rem;align-items:center"><input type="checkbox" required style="width:auto"> I confirm this food was handled safely and is fit to eat.</label>
+ <div class="full"><button class="btn dark">Publish donation</button></div></form></div>`;
+ if(tab=='requests')v=`<h1 class="disp">Requests</h1><p style="color:var(--mut);margin-bottom:1rem">Ranked by match score.</p><div class="card">${NGO.map(n=>`<div class="row"><div><b>${n[0]}</b><div style="color:var(--mut);font-size:.9rem">${n[1]} away • needs ${n[2]} servings</div></div><div style="width:140px"><div class="bar"><i style="width:${n[3]}%"></i></div><small>Match ${n[3]}</small></div><button class="btn sm dark" onclick="toast('Approved. ${n[2]} servings reserved');this.outerHTML='${pill('Approved').replace(/'/g,"\\'")}'">Approve</button></div>`).join('')}</div>`;
+ app.innerHTML=`<div class="rest"><div class="rtop"><a class="logo" href="#"><i></i>FoodLoop</a><nav>${nav.map(n=>`<button class="${tab==n[0]?'on':''}" onclick="tab='${n[0]}';render()">${n[1]}</button>`).join('')}</nav><span>Green Fork</span><button class="btn sm" onclick="out()">Sign out</button></div><div class="rwrap">${v}</div></div>`}
+const tk=d=>`<div class="ticket"><div style="display:flex;justify-content:space-between">${pill(d.s)}<small style="color:var(--mut)">by ${d.t}</small></div><h3 style="margin-top:.8rem">${d.n}</h3><div class="meta">${d.c} • ${d.a}</div><div class="foot"><b class="disp" style="font-size:1.6rem">${d.q} <small style="font:500 .8rem 'DM Sans'">servings</small></b><button class="btn sm dark" onclick="toast('Opened ${d.n}')">View</button></div></div>`;
+function ai(){const d=$('#drop');d.textContent='Analysing…';setTimeout(()=>{d.innerHTML='✅ Predicted: <b>Cooked meals</b> (94% confidence). Category only, not a safety check.';$('#cat').value='Cooked meals'},900)}
+/* admin */
+function adm(){
+ const nav=[['dash','Dashboard'],['verify','Verification'],['users','Users'],['reports','Reports'],['logs','Audit log']];let v='';
+ const mo=[42,55,48,70,66,88,95,81,102,118,124,140];
+ if(tab=='dash')v=`<div class="akpi">${[['12,481','Donations','+8.2%'],['48.2k','Servings','+5.1%'],['312','Providers','+11'],['96','NGOs','+3'],['431','Volunteers','+19'],['7','Open reports','']].map(k=>`<div class="ak"><span>${k[1]}</span><b>${k[0]}</b><span class="up">${k[2]}</span></div>`).join('')}</div>
+ <div class="ag"><div class="ap"><h3>Donations per month</h3><div class="chart">${mo.map((m,i)=>`<i data-v="${m}" style="height:${m/1.4}%;animation-delay:${i*.05}s"></i>`).join('')}</div></div><div class="ap"><h3>System activity</h3><div class="log">${['09:41 <b>PICKUP</b> verified #8841','09:38 <b>REQUEST</b> approved #2210','09:30 <b>ORG</b> flagged: Spice Hub','09:12 <b>ML</b> forecast generated','08:57 <b>LOGIN</b> admin@foodloop'].map(l=>`<div>${l}</div>`).join('')}</div></div></div>
+ <div class="ap"><h3>Latest donations</h3>${table(['ID','Food','Qty','Area','Status'],D.map((d,i)=>[`#88${40+i}`,d.n,d.q,d.a,`<span class="tag ${d.s=='Completed'?'ok':'pe'}">${d.s}</span>`]))}</div>`;
+ if(tab=='verify')v=`<div class="ap"><h3>Organisations awaiting verification</h3>${table(['Name','Type','Reg. no.','Action'],[['Spice Hub','Restaurant','FSSAI-1029'],['Hope Meals','NGO','NGO-4471'],['Daily Bread Cafe','Bakery','FSSAI-7712']].map(r=>[...r,`<button class="abtn" onclick="this.outerHTML='<span class=\\'tag ok\\'>Verified</span>';toast('Organisation verified')">Verify</button> <button class="abtn" onclick="this.outerHTML='<span class=\\'tag no\\'>Rejected</span>'">Reject</button>`]))}</div>`;
+ if(tab=='users')v=`<div class="ap"><h3>All users</h3>${table(['Name','Role','Joined','Status'],[['Green Fork','RESTAURANT','Nov 02','<span class="tag ok">Active</span>'],['Asha Kiran Trust','NGO','Oct 18','<span class="tag ok">Active</span>'],['Arjun K.','VOLUNTEER','Nov 21','<span class="tag ok">Active</span>'],['Spice Hub','RESTAURANT','Dec 01','<span class="tag pe">Pending</span>']])}</div>`;
+ if(tab=='reports')v=`<div class="ap"><h3>Complaints</h3>${table(['ID','Subject','Severity','Action'],[['R-31','Listing expired on arrival','High','<button class="abtn" onclick="toast(\'Listing removed\')">Remove</button>'],['R-30','Volunteer no-show','Low','<button class="abtn" onclick="toast(\'Reassigned\')">Reassign</button>']])}</div>`;
+ if(tab=='logs')v=`<div class="ap"><h3>Audit log</h3><div class="log">${Array.from({length:14},(_,i)=>`<div>2026-12-03 ${String(9-(i>>1)).padStart(2,'0')}:${String(60-i*3).padStart(2,'0')} <b>${['PICKUP','REQUEST','ORG','LOGIN'][i%4]}</b> event id ${9000-i}</div>`).join('')}</div></div>`;
+ app.innerHTML=`<div class="adm"><aside class="rail"><a class="logo" href="#"><i></i>FoodLoop Admin</a>${nav.map(n=>`<button class="${tab==n[0]?'on':''}" onclick="tab='${n[0]}';render()">${n[1]}</button>`).join('')}<button onclick="out()" style="margin-top:auto">Sign out</button></aside><main class="amain"><div class="atop"><h1>${nav.find(n=>n[0]==tab)[1]}</h1><span class="tag ok">All services healthy</span></div>${v}</main></div>`}
+const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+/* ngo */
+function ngo(){app.innerHTML=`<div class="field"><div class="fhead"><div style="display:flex;justify-content:space-between"><b class="disp" style="font-size:1.3rem">Asha Kiran Trust</b><button class="btn sm" onclick="out()">Out</button></div><p style="opacity:.85;margin-top:.3rem">Needs 30 servings today</p></div><div class="fbody"><h3 class="disp">Best matches near you</h3>${[['Vegetable Rice · Green Fork','2 km · 50 servings · by 6 pm',92],['Paneer Wraps · Cafe Lotus','4 km · 30 servings · by 4:45 pm',84],['Sourdough · Crust & Co','6 km · 24 servings · tomorrow',61]].map(m=>`<div class="match"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${m[0]}</b><div style="color:var(--mut);font-size:.88rem">${m[1]}</div></div><div class="score">${m[2]}</div></div><div class="bar" style="margin:.7rem 0"><i style="width:${m[2]}%"></i></div><button class="btn sm dark" onclick="toast('Request sent')">Request</button></div>`).join('')}</div></div>`}
+/* volunteer */
+function vol(){const o=String(Math.floor(1e5+Math.random()*9e5));app.innerHTML=`<div class="field"><div class="fhead" style="background:var(--tom)"><div style="display:flex;justify-content:space-between"><b class="disp" style="font-size:1.3rem">Hi Arjun</b><button class="btn sm" onclick="out()">Out</button></div><p style="opacity:.9;margin-top:.3rem">1 pickup assigned</p></div><div class="fbody"><div class="match"><b>Green Fork → Asha Kiran Trust</b><div style="color:var(--mut);font-size:.9rem;margin:.3rem 0 1rem">Pick up 30 servings of vegetable rice. Show this code to the restaurant.</div><div class="otp">${o.split('').map((d,i)=>`<b style="animation-delay:${i*.08}s">${d}</b>`).join('')}</div><p style="text-align:center;color:var(--mut);font-size:.8rem;margin:.8rem 0">One-time code. Expires in 10 minutes.</p><button class="btn dark" style="width:100%" onclick="toast('Pickup confirmed. On the way')">Confirm pickup</button></div><button class="btn" style="background:var(--bg)" onclick="toast('Delivery confirmed. Thank you!')">Confirm delivery</button></div></div>`}
+landing();
+</script></body></html>
