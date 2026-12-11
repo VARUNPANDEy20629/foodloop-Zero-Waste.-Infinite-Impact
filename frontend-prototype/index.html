@@ -191,7 +191,7 @@ function landing(){
  const nodes=['🍛','🥖','🍎','🥕','📦','🍲'].map((e,i)=>{const a=i/6*6.283;return `<div class="node" style="left:${50+42*Math.cos(a)}%;top:${50+42*Math.sin(a)}%">${e}</div>`}).join('');
  const s=CLF_SAMPLES[clfState.idx];
  const img=clfState.customImg||s.img,item=clfState.customLabel||s.label,conf=clfState.customConf||s.conf;
- app.innerHTML=`<header class="nav"><a class="logo" href="#"><i></i>FoodLoop</a><div><a class="l" href="#how">How it works</a><a class="l" href="#classifier">AI Classifier</a><a class="l" href="#verified-pickup">Verified Pickup</a><a class="l" href="simulations.html">Simulations</a><a class="l" href="foodloop-app.html">Product UI</a><button class="btn sm" onclick="login()">Sign in</button></div></header>
+ app.innerHTML=`<header class="nav"><a class="logo" href="#"><i></i>FoodLoop</a><div><a class="l" href="#how">How it works</a><a class="l" href="#classifier">AI Classifier</a><a class="l" href="#verified-pickup">Verified Pickup</a><a class="l" href="simulations.html">Simulations</a><a class="l" href="foodloop-app.html">Product UI</a><button class="btn sm" onclick="login(null,'login')">Sign in</button></div></header>
 <section class="hero"><div><h1>Food that was cooked should get <span>eaten.</span></h1><p>FoodLoop connects restaurants with NGOs and volunteers so tonight's surplus becomes someone's dinner, with every pickup verified.</p><button class="btn" onclick="login(null,'register')">Start donating</button> <button class="btn dark" onclick="login('ngo')" style="margin-left:.5rem">Find food nearby</button></div>
 <div class="orbit"><div class="ring"></div><div class="ring r2"></div><div class="spinner">${nodes}</div><div class="core">25 meals<br>unsold.<br>Now what?</div></div></section>
 <div class="tick"><div>${'Listed &nbsp;•&nbsp; Matched &nbsp;•&nbsp; Requested &nbsp;•&nbsp; Collected &nbsp;•&nbsp; Delivered &nbsp;•&nbsp; '.repeat(8)}</div></div>
@@ -276,7 +276,7 @@ ${[['List','Restaurant posts servings, storage and a pickup deadline.'],['Match'
 }
 function pickClf(i){clfState.idx=i;clfState.customImg=null;clfState.customLabel=null;clfState.customConf=null;landing()}
 function pickVp(i){vpActive=i;landing()}
-function login(pre,tabMode){const q=new URLSearchParams({next:'foodloop-app.html'});if(pre)q.set('role',pre);if(tabMode)q.set('tab',tabMode);location.href=`auth.html?${q.toString()}`}
+function login(pre,tabMode='register'){const q=new URLSearchParams({next:'foodloop-app.html',tab:tabMode});if(pre)q.set('role',pre);location.href=`auth.html?${q.toString()}`}
 function out(){localStorage.removeItem('foodloop_session');location.href='auth.html?tab=login&signedout=1'}
 function render(){({restaurant:rest,admin:adm,ngo:ngo,volunteer:vol})[user]()}
 /* restaurant */

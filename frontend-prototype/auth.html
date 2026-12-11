@@ -130,6 +130,50 @@
       margin-bottom: 14px;
       font-size: 0.84rem;
     }
+    .notice.err {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #EDF3EE;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+    }
+    .tabs button {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--mu);
+      min-height: 40px;
+      transition: .15s;
+    }
+    .tabs button[aria-selected="true"] {
+      background: #fff;
+      color: var(--f);
+      box-shadow: 0 2px 6px rgba(15, 31, 24, 0.08);
+    }
+    .saved-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .saved-chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: var(--f);
+    }
+    .saved-chip:hover { background: #DCFCE7; }
 
     fieldset {
       border: 0;
@@ -449,6 +493,14 @@
 
       <section class="card" aria-labelledby="auth-heading">
         <div id="active-session"></div>
+        <div id="auth-feedback"></div>
+
+        <div class="tabs" role="tablist" aria-label="Authentication step">
+          <button type="button" role="tab" id="tab-register" aria-selected="true" aria-controls="auth-form">1. Create Account</button>
+          <button type="button" role="tab" id="tab-login" aria-selected="false" aria-controls="auth-form">2. Sign In</button>
+        </div>
+
+        <div id="saved-accounts"></div>
 
         <form id="auth-form" method="post" novalidate>
           <fieldset>
@@ -544,10 +596,9 @@
 
       <div class="below-card">
         <div>
-          <span id="switch-prompt">Don't have an account?</span>
-          <button type="button" class="switch-btn" id="switch-mode-btn">Sign up as a Supplier, Volunteer or NGO</button>
+          <span id="switch-prompt">Already have an account?</span>
+          <button type="button" class="switch-btn" id="switch-mode-btn">Sign in here</button>
         </div>
-        <button type="button" class="btn s" id="skip-btn" style="background:rgba(255,255,255,0.85)">Skip and explore as restaurant</button>
       </div>
     </main>
 
@@ -569,7 +620,7 @@
 
   <div id="help-popover" popover="auto">
     <h2>FoodLoop Quick Guide</h2>
-    <p>Pick a role (Restaurant, NGO, Volunteer, or Admin) and either sign in or click <b>Skip and explore</b> to test that dashboard immediately.</p>
+    <p>Choose your role (Restaurant, Supplier, NGO, Volunteer, or Admin), complete <b>1. Create Account</b>, and then use <b>2. Sign In</b> to open your dashboard.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a class="btn sm" href="simulations.html">Try Simulations</a>
       <a class="btn s sm" href="foodloop-app.html">Product UI</a>
@@ -578,7 +629,7 @@
 
   <dialog id="forgot-dialog" closedby="any" aria-labelledby="forgot-title">
     <h2 id="forgot-title" style="font-size:1.15rem;color:var(--f);margin-bottom:6px">Password reset (prototype)</h2>
-    <p style="font-size:0.9rem;color:var(--mu);margin-bottom:16px">This frontend prototype stores a demo session locally in your browser. Use <b>Skip and explore</b> or create a fresh demo account to continue.</p>
+    <p style="font-size:0.9rem;color:var(--mu);margin-bottom:16px">Registered accounts are stored locally in your browser. If you forgot a demo password, create a new account with a different email or clear browser storage to reset.</p>
     <form method="dialog">
       <button class="btn" value="close">Got it</button>
     </form>
@@ -586,6 +637,7 @@
 
   <script>
     const SESSION_KEY = 'foodloop_session';
+    const ACCOUNTS_KEY = 'foodloop_accounts';
     const ROLES = [
       ['restaurant', 'utensils', 'Restaurant'],
       ['supplier', 'warehouse', 'Supplier'],
@@ -602,7 +654,7 @@
     };
 
     const params = new URLSearchParams(location.search);
-    const initialTab = params.get('tab') === 'register' ? 'register' : 'login';
+    const initialTab = params.get('tab') === 'login' ? 'login' : 'register';
     const paramRole = params.get('role');
     const initialRole = ROLES.some(r => r[0] === paramRole) ? paramRole : 'restaurant';
     const nextParam = params.get('next');
@@ -619,8 +671,71 @@
     const pwInput = $('#password');
     const pwToggle = $('#toggle-password');
     const submitBtn = $('#submit-btn');
-    const skipBtn = $('#skip-btn');
     const switchBtn = $('#switch-mode-btn');
+    const tabRegister = $('#tab-register');
+    const tabLogin = $('#tab-login');
+    const feedbackEl = $('#auth-feedback');
+
+    function getAccounts() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+        return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+    function saveAccounts(map) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
+    }
+    function accountKey(role, email) {
+      return `${role}:${String(email || '').trim().toLowerCase()}`;
+    }
+
+    function showFeedback(text, isError = false, actionLabel = '', actionFn = null) {
+      if (!text) {
+        feedbackEl.innerHTML = '';
+        return;
+      }
+      feedbackEl.innerHTML = `<div class="notice ${isError ? 'err' : ''}" role="alert"><span></span></div>`;
+      feedbackEl.querySelector('span').textContent = text;
+      if (actionLabel && actionFn) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn s sm';
+        btn.textContent = actionLabel;
+        btn.addEventListener('click', actionFn);
+        feedbackEl.querySelector('.notice').append(btn);
+      }
+    }
+
+    function renderSavedAccounts() {
+      const box = $('#saved-accounts');
+      if (mode !== 'login') {
+        box.innerHTML = '';
+        return;
+      }
+      const list = Object.values(getAccounts());
+      if (!list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = `<div style="margin-bottom:10px"><div class="hint" style="margin-bottom:5px">Created accounts on this browser (click to fill):</div><div class="saved-chips"></div></div>`;
+      const chips = box.querySelector('.saved-chips');
+      list.forEach(acc => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'saved-chip';
+        b.textContent = `${acc.name} (${acc.role})`;
+        b.addEventListener('click', () => {
+          selectedRole = acc.role;
+          renderRoles();
+          emailInput.value = acc.email;
+          clearControlState(emailInput);
+          pwInput.focus();
+        });
+        chips.append(b);
+      });
+    }
 
     function renderSessionBanner() {
       const el = $('#active-session');
@@ -656,33 +771,33 @@
       list.querySelectorAll('input[name="role"]').forEach(radio => {
         radio.addEventListener('change', () => {
           selectedRole = radio.value;
-          updateSkipLabel();
+          showFeedback('');
         });
       });
       lucide.createIcons();
     }
 
-    function updateSkipLabel() {
-      skipBtn.textContent = `Skip and explore as ${selectedRole}`;
-    }
-
-    function setMode(nextMode) {
+    function setMode(nextMode, keepFeedback = false) {
       mode = nextMode;
       const isReg = mode === 'register';
-      $('#auth-heading').textContent = isReg ? 'Join FoodLoop' : 'Welcome Back';
+      tabRegister.setAttribute('aria-selected', String(isReg));
+      tabLogin.setAttribute('aria-selected', String(!isReg));
+      $('#auth-heading').textContent = isReg ? 'Create Your Account' : 'Sign In to FoodLoop';
       $('#auth-sub').textContent = isReg
-        ? 'Create your Supplier, Volunteer or NGO account.'
-        : 'Connect to minimize waste and maximize impact.';
-      submitBtn.textContent = isReg ? 'Create Account' : 'Login';
-      $('#switch-prompt').textContent = isReg ? 'Already have an account?' : "Don't have an account?";
-      switchBtn.textContent = isReg ? 'Log in here' : 'Sign up as a Supplier, Volunteer or NGO';
+        ? 'Step 1: Register your Restaurant, Supplier, NGO, Volunteer, or Admin account.'
+        : 'Step 2: Sign in with your registered email and password.';
+      submitBtn.textContent = isReg ? 'Create Account' : 'Sign In';
+      $('#switch-prompt').textContent = isReg ? 'Already created an account?' : 'Need to create an account first?';
+      switchBtn.textContent = isReg ? 'Sign in here' : 'Create account first';
       nameField.hidden = !isReg;
       nameInput.required = isReg;
       pwInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      if (!keepFeedback) showFeedback('');
       if (!isReg) {
         nameInput.value = '';
         clearControlState(nameInput);
       }
+      renderSavedAccounts();
     }
 
     const announcer = document.createElement('div');
@@ -782,25 +897,14 @@
       lucide.createIcons();
     });
 
+    tabRegister.addEventListener('click', () => setMode('register'));
+    tabLogin.addEventListener('click', () => setMode('login'));
     switchBtn.addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
     $('#forgot-btn').addEventListener('click', () => $('#forgot-dialog').showModal());
 
-    function completeAuth(isDemo) {
-      const displayName = !isDemo && mode === 'register' && nameInput.value.trim()
-        ? nameInput.value.trim()
-        : DEFAULT_NAMES[selectedRole];
-      localStorage.setItem(SESSION_KEY, JSON.stringify({
-        role: selectedRole,
-        name: displayName,
-        email: isDemo ? null : emailInput.value.trim(),
-        demo: Boolean(isDemo),
-        authenticatedAt: new Date().toISOString()
-      }));
-      location.href = safeNext;
-    }
-
     form.addEventListener('submit', e => {
       e.preventDefault();
+      showFeedback('');
       const controls = [...form.querySelectorAll('input:not([type="radio"])')].filter(el => !el.closest('[hidden]'));
       let firstInvalid = null;
       for (const el of controls) {
@@ -816,16 +920,71 @@
         firstInvalid.focus();
         return;
       }
-      submitBtn.disabled = true;
-      completeAuth(false);
-    });
 
-    skipBtn.addEventListener('click', () => completeAuth(true));
+      const email = emailInput.value.trim();
+      const password = pwInput.value;
+      const accounts = getAccounts();
+      const key = accountKey(selectedRole, email);
+
+      if (mode === 'register') {
+        if (accounts[key]) {
+          showFeedback(
+            `An account for ${email} (${selectedRole}) already exists. Please sign in.`,
+            true,
+            'Go to Sign In',
+            () => setMode('login')
+          );
+          return;
+        }
+        const name = nameInput.value.trim();
+        accounts[key] = {
+          role: selectedRole,
+          name,
+          email,
+          password,
+          createdAt: new Date().toISOString()
+        };
+        saveAccounts(accounts);
+        pwInput.value = '';
+        clearControlState(pwInput);
+        setMode('login', true);
+        emailInput.value = email;
+        showFeedback(`Account created for ${name} (${selectedRole})! Now sign in below to continue.`, false);
+        pwInput.focus();
+        return;
+      }
+
+      // Sign In requires a created account for the chosen role
+      const acct = accounts[key];
+      if (!acct) {
+        showFeedback(
+          `No ${selectedRole} account found for ${email}. Create an account first.`,
+          true,
+          'Create Account',
+          () => setMode('register')
+        );
+        return;
+      }
+      if (acct.password !== password) {
+        showFeedback('Incorrect password for this account. Please try again.', true);
+        pwInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        role: acct.role,
+        name: acct.name,
+        email: acct.email,
+        demo: false,
+        authenticatedAt: new Date().toISOString()
+      }));
+      location.href = safeNext;
+    });
 
     renderSessionBanner();
     renderRoles();
     setMode(initialTab);
-    updateSkipLabel();
   </script>
 </body>
 </html>

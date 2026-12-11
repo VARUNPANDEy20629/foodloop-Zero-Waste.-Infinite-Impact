@@ -1188,14 +1188,13 @@
     }
 
     function switchRole(nextRole) {
-      if (!NAV[nextRole]) return;
-      S.role = nextRole;
-      S.userName = WHO[nextRole];
-      S.view = NAV[nextRole][0][0];
-      S.zoneIdx = 0;
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: nextRole, name: S.userName, demo: true, authenticatedAt: new Date().toISOString() }));
-      toast(`Switched to ${ROLE_META[nextRole].label}`);
-      go(S.view);
+      if (!NAV[nextRole] || nextRole === S.role) return;
+      let hasAccount = false;
+      try {
+        const accounts = JSON.parse(localStorage.getItem('foodloop_accounts') || '{}');
+        hasAccount = Object.values(accounts).some(a => a && a.role === nextRole);
+      } catch {}
+      location.href = `auth.html?tab=${hasAccount ? 'login' : 'register'}&role=${encodeURIComponent(nextRole)}&next=foodloop-app.html`;
     }
 
     function shell(body) {
