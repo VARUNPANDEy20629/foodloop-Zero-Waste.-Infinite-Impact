@@ -716,7 +716,8 @@
       }
       const list = Object.values(getAccounts());
       if (!list.length) {
-        box.innerHTML = '';
+        box.innerHTML = `<div class="notice" style="margin-bottom:12px"><span>No account created yet. Create an account first before signing in.</span><button type="button" class="btn s sm" id="empty-create-btn">Create Account</button></div>`;
+        $('#empty-create-btn').addEventListener('click', () => setMode('register'));
         return;
       }
       box.innerHTML = `<div style="margin-bottom:10px"><div class="hint" style="margin-bottom:5px">Created accounts on this browser (click to fill):</div><div class="saved-chips"></div></div>`;
