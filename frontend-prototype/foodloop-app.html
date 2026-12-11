@@ -1063,10 +1063,12 @@
             <label for="km-range" style="margin:0">Search radius: <b style="color:var(--g)">${S.km} km</b></label>
             <input id="km-range" type="range" min="2" max="12" step="1" value="${S.km}" style="width:150px;accent-color:#16A34A" oninput="S.km=+this.value;draw()">
             <span class="mu">${rows.length} listing${rows.length === 1 ? '' : 's'} in range</span>
+            <span id="map-engine-badge" class="bd Available" style="font-size:.72rem">Loading map...</span>
           </div>
           <div class="row">
             <button type="button" class="btn s sm" onclick="useMyLoc()">${ic('locate-fixed')}My location</button>
             <button type="button" class="btn s sm" onclick="S.focusDon=null;S.center=[12.9660,77.6412];S.km=8;draw()">${ic('rotate-ccw')}Show all</button>
+            <button type="button" class="btn s sm" onclick="openMapsKeyModal()">${ic('key-round')}Maps Key</button>
           </div>
         </div>
         <div class="g g2" style="grid-template-columns:1.55fr 1fr;align-items:start">
@@ -1295,20 +1297,120 @@
       S.view = v; S.side = false; S.load = true; draw();
       setTimeout(() => { S.load = false; draw(); scrollTo(0, 0); }, 250);
     }
+    const API_BASE = `${location.protocol}//${location.hostname || 'localhost'}:5001/api/v1`;
+    const GMAPS_KEY_STORAGE = 'foodloop_gmaps_key';
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname);
     window._maps = [];
+    window._gmapsFailed = false;
+    window._gmapsPromise = null;
+
+    function setMapBadge(text, clsName = 'Available') {
+      const b = document.getElementById('map-engine-badge');
+      if (b) { b.textContent = text; b.className = 'bd ' + clsName; }
+    }
+
+    function openMapsKeyModal() {
+      const saved = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
+      modal(`<h2>Google Maps API Key</h2>
+        <p class="mu" style="margin:6px 0 14px">For Vercel deployments, set <code>GOOGLE_MAPS_API_KEY</code> in Vercel Project Settings → Environment Variables (served by <code>/api/maps-config</code>), or paste a key below for this browser only.</p>
+        <label for="gm-key-in">API Key</label>
+        <input id="gm-key-in" class="in" type="text" value="${esc(saved)}" placeholder="AIza...">
+        <div class="row sp" style="margin-top:14px">
+          <button type="button" class="btn d sm" onclick="localStorage.removeItem('${GMAPS_KEY_STORAGE}');closeM();location.reload()">Clear</button>
+          <div class="row">
+            <button type="button" class="btn s" onclick="closeM()">Cancel</button>
+            <button type="button" class="btn" onclick="const v=$('#gm-key-in').value.trim();if(v){localStorage.setItem('${GMAPS_KEY_STORAGE}',v);closeM();location.reload()}">Save &amp; Reload</button>
+          </div>
+        </div>`);
+    }
+
+    window.gm_authFailure = () => {
+      window._gmapsFailed = true;
+      window._gmapsLibs = null;
+      setMapBadge('Google Maps billing/key error · Leaflet fallback', 'Requested');
+      toast('Google Maps needs billing enabled — switched to fallback map');
+      mountLeafletMaps();
+    };
+
+    function loadGoogleBootstrap(apiKey) {
+      if (window.google?.maps?.importLibrary) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        (g => {
+          var h, a, k, p = 'The Google Maps JavaScript API', c = 'google', l = 'importLibrary', q = '__ib__', m = document, b = window;
+          b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set(), e = new URLSearchParams();
+          var u = () => h || (h = new Promise(async (f, n) => {
+            await (a = m.createElement('script'));
+            e.set('libraries', [...r] + '');
+            for (k in g) e.set(k.replace(/[A-Z]/g, t => '_' + t[0].toLowerCase()), g[k]);
+            e.set('callback', c + '.maps.' + q);
+            a.src = `https://maps.${c}apis.com/maps/api/js?` + e;
+            d[q] = f;
+            a.onerror = () => h = n(new Error(p + ' could not load.'));
+            m.head.append(a);
+          }));
+          d[l] ? console.warn(p + ' only loads once') : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n));
+        })({ key: apiKey, v: 'weekly', language: 'en', region: 'IN' });
+        google.maps.importLibrary('maps').then(resolve).catch(reject);
+      });
+    }
+
+    async function resolveMapsApiKey() {
+      const localKey = localStorage.getItem(GMAPS_KEY_STORAGE);
+      if (localKey) return localKey.trim();
+      const endpoints = isLocalHost
+        ? [`${API_BASE}/config/maps`, '/api/maps-config']
+        : ['/api/maps-config'];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && data.apiKey) return data.apiKey.trim();
+        } catch {}
+      }
+      return '';
+    }
+
+    async function ensureGoogleMaps() {
+      if (window._gmapsFailed) return null;
+      if (window._gmapsLibs) return window._gmapsLibs;
+      if (window._gmapsPromise) return window._gmapsPromise;
+      window._gmapsPromise = (async () => {
+        try {
+          const apiKey = await resolveMapsApiKey();
+          if (!apiKey) throw new Error('Missing GOOGLE_MAPS_API_KEY');
+          await loadGoogleBootstrap(apiKey);
+          const [mapsLib, markerLib] = await Promise.all([
+            google.maps.importLibrary('maps'),
+            google.maps.importLibrary('marker')
+          ]);
+          if (window._gmapsFailed) return null;
+          window._gmapsLibs = { ...mapsLib, ...markerLib };
+          return window._gmapsLibs;
+        } catch (err) {
+          window._gmapsFailed = true;
+          return null;
+        }
+      })();
+      return window._gmapsPromise;
+    }
+
     function tileLayer() {
       return L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap &copy; CARTO'
       });
     }
-    function mountMaps() {
+
+    function mountLeafletMaps() {
       window._maps.forEach(m => { try { m.remove(); } catch {} });
       window._maps = [];
       if (typeof L === 'undefined') return;
+      if (!window._gmapsFailed) setMapBadge('Leaflet Demo Map', 'Available');
 
       const ngoEl = document.getElementById('ngo-demo-map');
       if (ngoEl) {
+        ngoEl.innerHTML = '';
         const rows = window._ngoMapRows || [];
         const focus = rows.find(d => d.id === S.focusDon);
         const map = L.map(ngoEl).setView(focus ? [focus.lat, focus.lng] : S.center, focus ? 14 : 12);
@@ -1331,6 +1433,7 @@
 
       const zoneEl = document.getElementById('zone-demo-map');
       if (zoneEl && window._zoneSpec) {
+        zoneEl.innerHTML = '';
         const { zones } = window._zoneSpec;
         const active = zones[S.zoneIdx % zones.length];
         const map = L.map(zoneEl, { zoomControl: false, attributionControl: false }).setView([active.lat, active.lng], 12);
@@ -1345,6 +1448,7 @@
 
       const volEl = document.getElementById('vol-demo-map');
       if (volEl) {
+        volEl.innerHTML = '';
         const pick = [12.9784, 77.6408], drop = [12.9592, 77.6387];
         const map = L.map(volEl).setView([12.9688, 77.6398], 13);
         tileLayer().addTo(map);
@@ -1354,6 +1458,113 @@
         L.marker(drop, { icon: dIcon }).addTo(map).bindPopup('<b>Drop-off: Asha Kiran Trust</b><br>Domlur Shelter');
         L.polyline([pick, [12.9710, 77.6420], drop], { color: '#F97316', weight: 4, dashArray: '8 6' }).addTo(map);
         window._maps.push(map);
+      }
+    }
+
+    async function mountMaps() {
+      const libs = await ensureGoogleMaps();
+      if (!libs || window._gmapsFailed) {
+        if (window._gmapsFailed) setMapBadge('Google Maps billing/key needed · Leaflet fallback', 'Requested');
+        mountLeafletMaps();
+        return;
+      }
+      window._maps.forEach(m => { try { m.remove(); } catch {} });
+      window._maps = [];
+      const { Map, InfoWindow, Circle, Polyline, AdvancedMarkerElement, PinElement } = libs;
+      setMapBadge('Google Maps Active', 'Available');
+
+      const makePin = (bg, glyphText) => new PinElement({ background: bg, borderColor: '#ffffff', glyphColor: '#ffffff', glyphText });
+
+      const ngoEl = document.getElementById('ngo-demo-map');
+      if (ngoEl) {
+        const rows = window._ngoMapRows || [];
+        const focus = rows.find(d => d.id === S.focusDon);
+        const center = { lat: focus ? focus.lat : S.center[0], lng: focus ? focus.lng : S.center[1] };
+        const hubPos = { lat: S.center[0], lng: S.center[1] };
+        const map = new Map(ngoEl, {
+          center,
+          zoom: focus ? 14 : 12,
+          mapId: 'DEMO_MAP_ID',
+          internalUsageAttributionIds: ['gmp_git_agentskills_v1'],
+          gestureHandling: 'cooperative'
+        });
+        const infoWindow = new InfoWindow({ disableAutoPan: true });
+        new Circle({
+          map,
+          center: hubPos,
+          radius: S.km * 1000,
+          strokeColor: '#16A34A',
+          strokeOpacity: 0.75,
+          strokeWeight: 2,
+          fillColor: '#22C55E',
+          fillOpacity: 0.08
+        });
+        const hubMk = new AdvancedMarkerElement({ map, position: hubPos, title: 'Asha Kiran Trust (Your Hub)' });
+        hubMk.append(makePin('#082B27', 'H'));
+        hubMk.addListener('click', () => {
+          infoWindow.setContent(`<b>Asha Kiran Trust (Your Hub)</b><br>Center of ${S.km} km search radius`);
+          infoWindow.open({ map, anchor: hubMk });
+        });
+        rows.forEach(d => {
+          const col = d.st === 'Available' ? '#16A34A' : d.st === 'Requested' ? '#D97706' : d.st === 'Approved' ? '#2563EB' : '#64748B';
+          const pos = { lat: d.lat, lng: d.lng };
+          const mk = new AdvancedMarkerElement({ map, position: pos, title: d.n });
+          mk.append(makePin(col, String(d.q)));
+          const box = document.createElement('div');
+          box.innerHTML = `<b>${esc(d.n)}</b><br>${esc(d.who)} · ${d.km} km<br>${d.q} servings · Match <b>${d.sc}%</b><br>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn sm';
+          btn.style.marginTop = '6px';
+          btn.textContent = 'Details & Request';
+          btn.addEventListener('click', () => detail(d.id));
+          box.append(btn);
+          mk.addListener('click', () => {
+            infoWindow.setContent(box);
+            infoWindow.open({ map, anchor: mk });
+          });
+          if (focus && focus.id === d.id) {
+            new Polyline({ map, path: [hubPos, pos], strokeColor: '#16A34A', strokeWeight: 3, geodesic: true });
+            infoWindow.setContent(box);
+            infoWindow.open({ map, anchor: mk });
+          }
+        });
+      }
+
+      const zoneEl = document.getElementById('zone-demo-map');
+      if (zoneEl && window._zoneSpec) {
+        const { zones } = window._zoneSpec;
+        const active = zones[S.zoneIdx % zones.length];
+        const map = new Map(zoneEl, {
+          center: { lat: active.lat, lng: active.lng },
+          zoom: 12,
+          mapId: 'DEMO_MAP_ID',
+          internalUsageAttributionIds: ['gmp_git_agentskills_v1'],
+          disableDefaultUI: true
+        });
+        zones.forEach((z, i) => {
+          const mk = new AdvancedMarkerElement({ map, position: { lat: z.lat, lng: z.lng }, title: z.name });
+          mk.append(makePin(z.c, String(z.pct)));
+          mk.addListener('click', () => { S.zoneIdx = i; draw(); });
+        });
+      }
+
+      const volEl = document.getElementById('vol-demo-map');
+      if (volEl) {
+        const pick = { lat: 12.9784, lng: 77.6408 }, drop = { lat: 12.9592, lng: 77.6387 };
+        const map = new Map(volEl, {
+          center: { lat: 12.9688, lng: 77.6398 },
+          zoom: 13,
+          mapId: 'DEMO_MAP_ID',
+          internalUsageAttributionIds: ['gmp_git_agentskills_v1']
+        });
+        const infoWindow = new InfoWindow();
+        const pMk = new AdvancedMarkerElement({ map, position: pick, title: 'Pickup: Green Fork' });
+        pMk.append(makePin('#F97316', 'P'));
+        pMk.addListener('click', () => { infoWindow.setContent('<b>Pickup: Green Fork</b><br>30 servings · Indiranagar'); infoWindow.open({ map, anchor: pMk }); });
+        const dMk = new AdvancedMarkerElement({ map, position: drop, title: 'Drop-off: Asha Kiran Trust' });
+        dMk.append(makePin('#16A34A', 'D'));
+        dMk.addListener('click', () => { infoWindow.setContent('<b>Drop-off: Asha Kiran Trust</b><br>Domlur Shelter'); infoWindow.open({ map, anchor: dMk }); });
+        new Polyline({ map, path: [pick, { lat: 12.9710, lng: 77.6420 }, drop], strokeColor: '#F97316', strokeWeight: 4, geodesic: true });
       }
     }
 

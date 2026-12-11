@@ -81,6 +81,9 @@ r.get('/ai/predictions/demand',auth(),w(async(q,s)=>s.json(await ml(`/ml/predict
 r.get('/ai/matches/:donationId',auth('RESTAURANT','ADMIN'),w(async(q,s)=>{const d=await Donation.findById(q.params.donationId);if(!d)throw bad(404,'Donation not found');
  s.json(rank(d,await User.find({role:'NGO',isVerified:true,isActive:true})))}));
 
+/* ---- config ---- */
+r.get('/config/maps',(q,s)=>s.json({apiKey:process.env.GOOGLE_MAPS_API_KEY||''}));
+
 /* ---- admin / reports ---- */
 r.get('/admin/users',auth('ADMIN'),w(async(q,s)=>s.json(await User.find().select('-passwordHash').sort('-createdAt').limit(200))));
 r.patch('/admin/organizations/:id/verify',auth('ADMIN'),w(async(q,s)=>{const u=await User.findByIdAndUpdate(q.params.id,{isVerified:true},{new:true}).select('-passwordHash');if(!u)throw bad(404,'Not found');s.json(u)}));
