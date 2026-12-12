@@ -768,8 +768,10 @@
       const active = zones[S.zoneIdx % zones.length];
       window._zoneSpec = { zones, levelLabel };
       return `<article class="card h">
-        <h2>${esc(title)}</h2>
-        <p class="mu">${esc(subtitle)}</p>
+        <div class="row sp wr" style="margin-bottom:4px">
+          <div><h2>${esc(title)}</h2><p class="mu">${esc(subtitle)}</p></div>
+          <div class="row" style="gap:6px"><span class="bd Available" data-map-badge>Checking Maps API...</span><button type="button" class="btn btn-s" style="padding:4px 9px;font-size:.75rem" onclick="openMapsKeyModal()">Maps Key</button></div>
+        </div>
         <div class="zone-grid">
           <div class="zone-list">
             ${zones.map((z, i) => `<button type="button" class="zone-btn ${S.zoneIdx % zones.length === i ? 'on' : ''}" onclick="S.zoneIdx=${i};draw()"><span><i class="bk-dot" style="background:${z.c}"></i>${esc(z.name)}</span><b>${z.pct}%</b></button>`).join('')}
@@ -1135,7 +1137,7 @@
         <div class="card"><h2>Accepted tasks</h2>${ac.length ? ac.map(t => `<div style="padding:12px 0;border-bottom:1px solid var(--ln)"><div class="row sp"><b>${esc(t.from)} → ${esc(t.to)}</b>${bd(STG[t.s])}</div><div class="mu" style="margin:4px 0 8px">Route: ${t.km} km · ~${Math.round(t.km * 3)} min by bike</div><div class="step">${STG.slice(1).map((_, i) => `<i class="${i < t.s ? 'on' : ''}"></i>`).join('')}</div><div style="margin-top:10px">${t.s == 1 ? `<button class="btn sm" onclick="go('verify')">${ic('qr-code')}Verify pickup</button>` : `<button class="btn sm" onclick="adv(${t.id})">${t.s == 2 ? 'Start delivery' : 'Confirm delivery'}</button>`}</div></div>`).join('') : empty('truck', 'No active tasks', 'Accept an assignment to begin.')}</div>
       </div>
       <div class="card">
-        <div class="row sp wr" style="margin-bottom:10px"><div><h2>Live pickup route map</h2><p class="mu">Indiranagar (Green Fork) → Asha Kiran Trust · 3.4 km (~10 min by bike)</p></div><span class="bd Accepted">Route Preview</span></div>
+        <div class="row sp wr" style="margin-bottom:10px"><div><h2>Live pickup route map</h2><p class="mu">Indiranagar (Green Fork) → Asha Kiran Trust · 3.4 km (~10 min by bike)</p></div><div class="row" style="gap:6px"><span class="bd Accepted">Route Preview</span><span class="bd Available" data-map-badge>Checking Maps API...</span><button type="button" class="btn btn-s" style="padding:4px 9px;font-size:.75rem" onclick="openMapsKeyModal()">Maps Key</button></div></div>
         <div id="vol-demo-map" class="fl-map fl-map-md" aria-label="Volunteer pickup route map"></div>
       </div>`;
     };
@@ -1304,8 +1306,11 @@
     window._gmapsPromise = null;
 
     function setMapBadge(text, clsName = 'Available') {
-      const b = document.getElementById('map-engine-badge');
-      if (b) { b.textContent = text; b.className = 'bd ' + clsName; }
+      const els = [];
+      const primary = document.getElementById('map-engine-badge');
+      if (primary) els.push(primary);
+      document.querySelectorAll('[data-map-badge]').forEach(el => els.push(el));
+      els.forEach(el => { el.textContent = text; el.className = 'bd ' + clsName; });
     }
 
     function openMapsKeyModal() {
