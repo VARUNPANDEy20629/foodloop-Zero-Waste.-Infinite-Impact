@@ -259,7 +259,7 @@ ${[['List','Restaurant posts servings, storage and a pickup deadline.'],['Match'
 <section class="sec" id="impact" style="padding-top:0"><div class="stats">${[['48,200','servings redistributed'],['312','active restaurants'],['96','verified NGOs'],['99.2%','pickups verified']].map(s=>`<div><b data-n>${s[0]}</b>${s[1]}</div>`).join('')}</div><p style="color:var(--mut);margin-top:.8rem;font-size:.85rem">Demo figures for the project prototype, not real measurements.</p></section>
 <footer><span>FoodLoop does not certify food safety. Providers declare condition and storage.</span><span>Major project 2026</span></footer>
 <button type="button" class="fab" popovertarget="help-popover" aria-label="Open FoodLoop quick help">🤖</button>
-<div id="help-popover" popover="auto"><h3>FoodLoop Assistant</h3><p>Explore the <b>Smart Food Classifier</b> above, test <b>Verified Pickup</b> steps, or sign in to open a role dashboard.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn sm" href="auth.html">Sign in</a><a class="btn sm dark" href="simulations.html">Simulations</a></div></div>`;
+<div id="help-popover" popover="auto"><h3>FoodLoop Assistant</h3><p>Create an account on the Sign Up page first, then sign in on the Sign In page to open your role dashboard.</p><div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn sm" href="signup.html">Create Account</a><a class="btn sm dark" href="signin.html">Sign In</a></div></div>`;
  $('#clf-theme-btn')?.addEventListener('click',()=>{clfState.light=!clfState.light;landing()});
  $('#clf-upload-btn')?.addEventListener('click',()=>$('#clf-file')?.click());
  $('#clf-file')?.addEventListener('change',e=>{
@@ -276,8 +276,8 @@ ${[['List','Restaurant posts servings, storage and a pickup deadline.'],['Match'
 }
 function pickClf(i){clfState.idx=i;clfState.customImg=null;clfState.customLabel=null;clfState.customConf=null;landing()}
 function pickVp(i){vpActive=i;landing()}
-function login(pre,tabMode='register'){const q=new URLSearchParams({next:'foodloop-app.html',tab:tabMode});if(pre)q.set('role',pre);location.href=`auth.html?${q.toString()}`}
-function out(){localStorage.removeItem('foodloop_session');location.href='auth.html?tab=login&signedout=1'}
+function login(pre,tabMode='register'){const q=new URLSearchParams({next:'foodloop-app.html'});if(pre)q.set('role',pre);location.href=`${tabMode==='login'?'signin.html':'signup.html'}?${q.toString()}`}
+function out(){localStorage.removeItem('foodloop_session');location.href='signin.html?signedout=1'}
 function render(){({restaurant:rest,admin:adm,ngo:ngo,volunteer:vol})[user]()}
 /* restaurant */
 function rest(){

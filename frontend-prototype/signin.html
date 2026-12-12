@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>FoodLoop – Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth-shared.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="split">
+    <main class="auth-pane">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i data-lucide="refresh-cw" class="ic"></i></div>
+        <div class="brand-name">FoodLoop</div>
+        <div class="brand-tag">Zero Waste. Infinite Impact</div>
+      </div>
+
+      <div class="auth-head">
+        <h1 id="auth-heading">Welcome Back</h1>
+        <p>Sign in with your created FoodLoop account.</p>
+      </div>
+
+      <section class="card" aria-labelledby="auth-heading">
+        <div class="step-pill">Step 2 of 2 · Sign In</div>
+        <div id="active-session"></div>
+        <div id="auth-feedback"></div>
+        <div id="saved-accounts"></div>
+
+        <form id="signin-form" method="post" novalidate>
+          <fieldset>
+            <legend>Sign in as</legend>
+            <div class="roles" id="role-list"></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <span id="email-hint" class="hint">Format: name@company.com</span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="username"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="none"
+              enterkeyhint="next"
+              placeholder="Eg:- johndoe@gmail.com"
+              required
+              aria-describedby="email-hint"
+              data-error="email-error"
+              class="in"
+            >
+            <div id="email-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Enter an email address in the format name@company.com.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password <span aria-hidden="true">*</span></label>
+            <span id="password-hint" class="hint">At least 6 characters.</span>
+            <div class="in-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                minlength="6"
+                enterkeyhint="done"
+                placeholder="••••••••••••"
+                required
+                aria-describedby="password-hint"
+                data-error="password-error"
+                class="in has-toggle"
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                class="pw-toggle"
+                aria-pressed="false"
+                aria-label="Show password"
+                aria-describedby="toggle-warning"
+              >
+                <i data-lucide="eye" class="ic"></i>
+              </button>
+              <span id="toggle-warning" class="visually-hidden">Warning: this displays your password on the screen.</span>
+            </div>
+            <div id="password-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Password must be at least 6 characters long.
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <button type="button" class="text-link" id="forgot-btn">Forgot Password?</button>
+            <a class="text-link" href="index.html">← Back to Home</a>
+          </div>
+
+          <button type="submit" class="btn" id="submit-btn">Sign In</button>
+        </form>
+      </section>
+
+      <div class="below-card">
+        <div>
+          <span>Don't have an account yet?</span>
+          <a class="switch-btn" id="signup-bottom-link" href="signup.html">Create an account first</a>
+        </div>
+      </div>
+    </main>
+
+    <aside class="impact-pane" aria-label="FoodLoop community impact">
+      <img src="assets/volunteer-rescue.jpg" alt="Smiling FoodLoop volunteer holding a box of fresh surplus produce and packaged meals" width="960" height="1080" fetchpriority="high">
+      <figure class="quote-card">
+        <div class="quote-icon" aria-hidden="true"><i data-lucide="hand-heart" class="ic"></i></div>
+        <div>
+          <blockquote>"Last year alone, we rescued over <span>50 tons</span> of food and served <span>20,000 meals</span> to those in need."</blockquote>
+          <figcaption><cite>— The Food Loop Impact Report</cite></figcaption>
+        </div>
+      </figure>
+    </aside>
+  </div>
+
+  <button type="button" class="fab" popovertarget="help-popover" aria-label="Open FoodLoop quick help">
+    <i data-lucide="bot" class="ic"></i>
+  </button>
+
+  <div id="help-popover" popover="auto">
+    <h2>Step 2: Sign In</h2>
+    <p>Enter the email and password you created on the Sign Up page for your selected role.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn sm" href="signup.html">Create Account</a>
+      <a class="btn s sm" href="simulations.html">Simulations</a>
+    </div>
+  </div>
+
+  <dialog id="forgot-dialog" closedby="any" aria-labelledby="forgot-title">
+    <h2 id="forgot-title" style="font-size:1.15rem;color:var(--f);margin-bottom:6px">Password reset (prototype)</h2>
+    <p style="font-size:0.9rem;color:var(--mu);margin-bottom:16px">Registered accounts are stored locally in your browser. If you forgot a demo password, create a new account on the Sign Up page.</p>
+    <form method="dialog">
+      <button class="btn" value="close">Got it</button>
+    </form>
+  </dialog>
+
+  <script src="auth-shared.js"></script>
+  <script>
+    const A = window.FoodLoopAuth;
+    const params = A.getParams();
+    let selectedRole = params.role;
+    const form = document.getElementById('signin-form');
+    const emailInput = document.getElementById('email');
+    const pwInput = document.getElementById('password');
+    const submitBtn = document.getElementById('submit-btn');
+    const feedbackEl = document.getElementById('auth-feedback');
+
+    if (params.email) emailInput.value = params.email;
+
+    function syncSignupLink() {
+      const q = new URLSearchParams({ role: selectedRole, next: params.next });
+      document.getElementById('signup-bottom-link').href = `signup.html?${q}`;
+    }
+
+    function renderSavedAccounts() {
+      const box = document.getElementById('saved-accounts');
+      const list = Object.values(A.getAccounts());
+      const signupUrl = `signup.html?${new URLSearchParams({ role: selectedRole, next: params.next })}`;
+      if (!list.length) {
+        box.innerHTML = `<div class="notice" style="margin-bottom:12px"><span>No account created yet. Create an account first before signing in.</span><a class="btn s sm" href="${signupUrl}">Create Account</a></div>`;
+        return;
+      }
+      box.innerHTML = '<div style="margin-bottom:10px"><div class="hint" style="margin-bottom:5px">Created accounts on this browser (click to fill):</div><div class="saved-chips"></div></div>';
+      const chips = box.querySelector('.saved-chips');
+      list.forEach(acc => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'saved-chip';
+        b.textContent = `${acc.name} (${acc.role})`;
+        b.addEventListener('click', () => {
+          selectedRole = acc.role;
+          renderRolesUI();
+          emailInput.value = acc.email;
+          clearControlState(emailInput);
+          pwInput.focus();
+        });
+        chips.append(b);
+      });
+    }
+
+    function renderRolesUI() {
+      A.renderRoles(document.getElementById('role-list'), selectedRole, r => {
+        selectedRole = r;
+        A.showFeedback(feedbackEl, '');
+        syncSignupLink();
+      });
+      syncSignupLink();
+    }
+
+    A.renderSessionBanner(document.getElementById('active-session'), params.next, params.signedout);
+    renderRolesUI();
+    A.bindPasswordToggle(pwInput, document.getElementById('toggle-password'));
+    const { validateAll, clearControlState } = A.initFormValidation(form);
+    renderSavedAccounts();
+
+    if (params.created) {
+      A.showFeedback(feedbackEl, `Account created (${selectedRole})! Sign in below with your password to continue.`);
+      pwInput.focus();
+    }
+
+    document.getElementById('forgot-btn').addEventListener('click', () => document.getElementById('forgot-dialog').showModal());
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      A.showFeedback(feedbackEl, '');
+      if (!validateAll()) return;
+
+      const email = emailInput.value.trim();
+      const password = pwInput.value;
+      const accounts = A.getAccounts();
+      const key = A.accountKey(selectedRole, email);
+      const acct = accounts[key];
+
+      if (!acct) {
+        const q = new URLSearchParams({ role: selectedRole, email, next: params.next });
+        A.showFeedback(
+          feedbackEl,
+          `No ${selectedRole} account found for ${email}. Create an account first.`,
+          true,
+          'Create Account',
+          `signup.html?${q}`
+        );
+        return;
+      }
+      if (acct.password !== password) {
+        A.showFeedback(feedbackEl, 'Incorrect password for this account. Please try again.', true);
+        pwInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      localStorage.setItem(A.SESSION_KEY, JSON.stringify({
+        role: acct.role,
+        name: acct.name,
+        email: acct.email,
+        demo: false,
+        authenticatedAt: new Date().toISOString()
+      }));
+      location.href = params.next;
+    });
+  </script>
+</body>
+</html>

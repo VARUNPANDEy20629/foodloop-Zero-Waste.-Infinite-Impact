@@ -1184,7 +1184,7 @@
       localStorage.removeItem(SESSION_KEY);
       S.role = null;
       S.userName = null;
-      location.href = 'auth.html?tab=login&signedout=1';
+      location.href = 'signin.html?signedout=1';
     }
 
     function switchRole(nextRole) {
@@ -1194,7 +1194,7 @@
         const accounts = JSON.parse(localStorage.getItem('foodloop_accounts') || '{}');
         hasAccount = Object.values(accounts).some(a => a && a.role === nextRole);
       } catch {}
-      location.href = `auth.html?tab=${hasAccount ? 'login' : 'register'}&role=${encodeURIComponent(nextRole)}&next=foodloop-app.html`;
+      location.href = `${hasAccount ? 'signin.html' : 'signup.html'}?role=${encodeURIComponent(nextRole)}&next=foodloop-app.html`;
     }
 
     function shell(body) {
@@ -1220,7 +1220,7 @@
               </div>
             </div>
             <div class="side-actions">
-              <a class="side-mini" href="auth.html">${ic('user-round-cog')}Auth</a>
+              <a class="side-mini" href="signin.html">${ic('user-round-cog')}Sign In</a>
               <button type="button" class="side-mini" onclick="signOut()">${ic('log-out')}Sign out</button>
             </div>
           </div>
@@ -1266,7 +1266,7 @@
       </div></section>
       <footer class="mu" style="padding:20px 5vw;border-top:1px solid var(--ln)">FoodLoop does not certify food safety. College project prototype with demo data.</footer>
       <button type="button" class="fab" popovertarget="app-help" aria-label="Open FoodLoop quick help">${ic('bot')}</button>
-      <div id="app-help" popover="auto"><h3 style="color:var(--f);margin-bottom:6px">FoodLoop Assistant</h3><p class="mu" style="margin-bottom:10px">Sign in on the dedicated auth page to explore Restaurant, Supplier, NGO, Volunteer, or Admin workspaces.</p><div class="row"><a class="btn sm" href="auth.html">Sign in</a><a class="btn s sm" href="simulations.html">Simulations</a></div></div>`;
+      <div id="app-help" popover="auto"><h3 style="color:var(--f);margin-bottom:6px">FoodLoop Assistant</h3><p class="mu" style="margin-bottom:10px">Create an account on the Sign Up page first, then sign in on the Sign In page to explore Restaurant, Supplier, NGO, Volunteer, or Admin workspaces.</p><div class="row"><a class="btn sm" href="signup.html">Create Account</a><a class="btn s sm" href="signin.html">Sign In</a></div></div>`;
     }
     function handleLandClf(inp) {
       const f = inp.files?.[0]; if (!f) return;
@@ -1281,7 +1281,7 @@
       r.readAsDataURL(f);
     }
 
-    function auth(t = 'login') { location.href = `auth.html?tab=${encodeURIComponent(t)}&next=foodloop-app.html`; }
+    function auth(t = 'login') { location.href = `${t === 'register' ? 'signup.html' : 'signin.html'}?next=foodloop-app.html`; }
     function restoreSession() {
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
